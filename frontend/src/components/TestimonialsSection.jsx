@@ -1,35 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Star, Quote } from 'lucide-react';
-
-const testimonials = [
-  {
-    id: 1,
-    quote:
-      'OpusByte helped us re-architect our legacy system into a scalable cloud-native microservices platform. Application latency dropped by 65%, and our engineering velocity tripled within six months.',
-    author: 'Jonathan Price',
-    role: 'CTO, Apex Logistics',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-    rating: 5
-  },
-  {
-    id: 2,
-    quote:
-      'The AI integration and workflow automation designed by OpusByte transformed our core data pipelines. We automated 80% of manual operations with near-zero error rates.',
-    author: 'Alicia Gomez',
-    role: 'VP of Technology, FinEdge Global',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
-    rating: 5
-  },
-  {
-    id: 3,
-    quote:
-      'From custom web applications to cross-platform mobile tools, OpusByte delivered our enterprise product on schedule with rock-solid security and exceptional UI craft.',
-    author: 'Robert Chen',
-    role: 'Founder & CEO, CloudPulse Platforms',
-    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
-    rating: 5
-  }
-];
+import { ContentMessage } from '../useCmsContent';
 
 function TestimonialCard({ item, onSelect, duplicate }) {
   return (
@@ -58,7 +29,7 @@ function TestimonialCard({ item, onSelect, duplicate }) {
 
       <div className="author-profile">
         <div className="author-avatar">
-          <img loading="lazy" decoding="async" draggable={false} src={item.avatar} alt={item.author} />
+          <img loading="lazy" decoding="async" draggable={false} src={item.avatar || `${import.meta.env.BASE_URL}Logo.svg`} alt={item.avatar ? item.author : ''} />
         </div>
         <div className="author-meta">
           <h3>{item.author}</h3>
@@ -69,13 +40,14 @@ function TestimonialCard({ item, onSelect, duplicate }) {
   );
 }
 
-export default function TestimonialsSection({ onSelectDetail }) {
+export default function TestimonialsSection({ testimonials = [], testimonialState, onSelectDetail }) {
   const viewport = useRef(null);
   const drag = useRef(null);
   const dragged = useRef(false);
 
   useLayoutEffect(() => {
     const row = viewport.current;
+    if (!testimonials.length || !row?.firstElementChild?.firstElementChild) return;
     const track = row.firstElementChild;
     const mobileOrTablet = window.matchMedia('(max-width: 1024px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -150,10 +122,11 @@ export default function TestimonialsSection({ onSelectDetail }) {
       row.removeEventListener('pointerdown', restartAutoSlide);
       row.removeEventListener('lostpointercapture', pause);
     };
-  }, []);
+  }, [testimonials]);
 
   const step = direction => {
     const row = viewport.current;
+    if (!testimonials.length || !row?.firstElementChild) return;
     const stride = row.firstElementChild.offsetWidth / testimonials.length;
     row.scrollBy({
       left: direction * stride,
@@ -210,7 +183,7 @@ export default function TestimonialsSection({ onSelectDetail }) {
         </div>
       </div>
 
-      <div
+      {testimonials.length ? <div
         className="testimonials-marquee-wrapper"
         role="region"
         aria-label="Browse testimonials"
@@ -249,7 +222,7 @@ export default function TestimonialsSection({ onSelectDetail }) {
             <ArrowRight size={20} />
           </button>
         </div>
-      </div>
+      </div> : <ContentMessage loading={testimonialState.loading} error={testimonialState.error} label="testimonials" />}
     </section>
   );
 }

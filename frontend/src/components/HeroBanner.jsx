@@ -1,8 +1,9 @@
 import React from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import HeroIllustration from './HeroIllustration';
+import { ContentMessage, safeCmsLink } from '../useCmsContent';
 
-function HeroTagline() {
+function HeroTagline({ children }) {
   return (
     <div className="hero-tagline">
       <svg className="tagline-pass" viewBox="0 0 36 28" aria-hidden="true">
@@ -31,12 +32,12 @@ function HeroTagline() {
           <rect className="pass-glint" x="-10" width="9" height="28" fill="url(#pass-sheen)" />
         </g>
       </svg>
-      <span>Your Technology Partner for Growth</span>
+      <span>{children}</span>
     </div>
   );
 }
 
-export default function HeroBanner({ onOpenVideo, onSelectDetail }) {
+export default function HeroBanner({ hero, heroState, services, onOpenVideo, onSelectDetail }) {
   return (
     <section className="banner-three" id="hero">
       <svg className="hero-frames" aria-hidden="true">
@@ -54,34 +55,25 @@ export default function HeroBanner({ onOpenVideo, onSelectDetail }) {
         <div className="banner-three-grid">
           {/* Left Content Column */}
           <div className="banner-content">
-            <HeroTagline />
-            <h1>
-              Transform Ideas Into{' '}
-              <span className="text-glow-accent">Impactful</span> Digital Products
-            </h1>
-
-            <p className="hero-desc">
-              We combine software engineering excellence, cloud technologies, and artificial intelligence to deliver innovative solutions that drive growth, efficiency, and long-term success.
-            </p>
-
-            <div className="banner-btn-group">
-              <a href="#services" className="thm-btn">
-                Explore Services <ArrowUpRight size={16} />
-              </a>
-
-              <button type="button" className="video-trigger-btn" onClick={onOpenVideo}>
-                <span className="play-pulse-circle">
-                  <Play size={16} fill="currentColor" />
-                </span>
-                <span className="video-btn-text">
-                  <span className="label">Watch Company</span>
-                  <span className="title">Overview Video</span>
-                </span>
-              </button>
-            </div>
+            {hero ? <>
+              {hero.eyebrow && <HeroTagline>{hero.eyebrow}</HeroTagline>}
+              <h1>
+                {hero.heading}{hero.highlightedHeading && <> <span className="text-glow-accent">{hero.highlightedHeading}</span></>}{hero.trailingHeading && <> {hero.trailingHeading}</>}
+              </h1>
+              <p className="hero-desc">{hero.description}</p>
+              <div className="banner-btn-group">
+                <a href={safeCmsLink(hero.ctaLink, '#services')} className="thm-btn">
+                  {hero.ctaLabel || 'Explore Services'} <ArrowUpRight size={16} />
+                </a>
+                <button type="button" className="video-trigger-btn" onClick={onOpenVideo}>
+                  <span className="play-pulse-circle"><Play size={16} fill="currentColor" /></span>
+                  <span className="video-btn-text"><span className="label">Watch Company</span><span className="title">Overview Video</span></span>
+                </button>
+              </div>
+            </> : <ContentMessage loading={heroState.loading} error={heroState.error} label="hero content" />}
           </div>
 
-          <HeroIllustration onSelectDetail={onSelectDetail} />
+          <HeroIllustration services={services} heroImage={hero?.image?.url} onSelectDetail={onSelectDetail} />
         </div>
       </div>
     </section>

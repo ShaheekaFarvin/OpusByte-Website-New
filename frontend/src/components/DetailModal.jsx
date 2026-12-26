@@ -54,6 +54,10 @@ export default function DetailModal({ item, onClose }) {
 
           <p className="detail-modal-desc">{item.description}</p>
 
+          {!!item.gallery?.length && <div className="detail-modal-gallery" aria-label="Project gallery">
+            {item.gallery.map((image, index) => <img key={`${image}-${index}`} src={image?.url || image} alt={`${item.title} image ${index + 1}`} loading="lazy" />)}
+          </div>}
+
           {item.highlights && item.highlights.length > 0 && (
             <div className="detail-modal-tags">
               {item.highlights.map((tag) => (
@@ -65,6 +69,7 @@ export default function DetailModal({ item, onClose }) {
           )}
 
           <div className="detail-modal-actions">
+            {item.projectUrl && <a href={item.projectUrl} className="detail-close-text-btn" target="_blank" rel="noopener noreferrer">View project <ArrowUpRight size={15} /></a>}
             <a href="#footer" className="thm-btn" onClick={onClose}>
               Discuss With OpusByte <ArrowUpRight size={16} />
             </a>

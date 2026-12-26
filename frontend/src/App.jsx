@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Header from './components/Header';
 import VideoModal from './components/VideoModal';
 import DetailModal from './components/DetailModal';
@@ -14,11 +14,43 @@ import TestimonialsSection from './components/TestimonialsSection';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import usePageMotion from './usePageMotion';
+import { useCmsContent } from './useCmsContent';
 
 export default function App() {
   usePageMotion();
+  const heroState = useCmsContent('hero');
+  const serviceState = useCmsContent('services');
+  const projectState = useCmsContent('projects');
+  const teamState = useCmsContent('team');
+  const testimonialState = useCmsContent('testimonials');
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState(null);
+  const hero = useMemo(() => heroState.data?.[0]?.data || null, [heroState.data]);
+  const services = useMemo(() => (serviceState.data || []).map((item, index) => ({
+    ...item.data,
+    id: item._id,
+    num: String(index + 1).padStart(2, '0'),
+    image: item.data.image?.url || null
+  })), [serviceState.data]);
+  const projects = useMemo(() => (projectState.data || []).map(item => ({
+    ...item.data,
+    id: item._id,
+    image: item.data.image?.url || null,
+    gallery: (item.data.gallery || []).map(image => image.url).filter(Boolean)
+  })), [projectState.data]);
+  const team = useMemo(() => (teamState.data || []).map(item => ({
+    ...item.data,
+    id: item._id,
+    image: item.data.image?.url || null
+  })), [teamState.data]);
+  const testimonials = useMemo(() => (testimonialState.data || []).map(item => ({
+    ...item.data,
+    id: item._id,
+    author: item.data.clientName,
+    quote: item.data.review,
+    role: [item.data.designation, item.data.company].filter(Boolean).join(', '),
+    avatar: item.data.image?.url || null
+  })), [testimonialState.data]);
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'light');
   }, []);
@@ -53,7 +85,7 @@ export default function App() {
 
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [heroState.data, serviceState.data, projectState.data, teamState.data, testimonialState.data]);
 
   return (
     <div className="page-wrapper">
@@ -62,19 +94,19 @@ export default function App() {
 
       {/* Main Content */}
       <main>
-        <HeroBanner onOpenVideo={() => setVideoModalOpen(true)} onSelectDetail={setSelectedDetail} />
-        <ServicesSection onSelectDetail={setSelectedDetail} />
+        <HeroBanner hero={hero} heroState={heroState} services={services} onOpenVideo={() => setVideoModalOpen(true)} onSelectDetail={setSelectedDetail} />
+        <ServicesSection services={services} serviceState={serviceState} onSelectDetail={setSelectedDetail} />
         <AboutSection />
         <BrandMarquee />
-        <PortfolioSection onSelectDetail={setSelectedDetail} />
+        <PortfolioSection projects={projects} projectState={projectState} onSelectDetail={setSelectedDetail} />
         <CtaBanner />
-        <TeamSection />
+        <TeamSection members={team} teamState={teamState} />
         <WorkingProcessSection />
-        <TestimonialsSection onSelectDetail={setSelectedDetail} />
+        <TestimonialsSection testimonials={testimonials} testimonialState={testimonialState} onSelectDetail={setSelectedDetail} />
       </main>
 
       {/* Redesigned Footer */}
-      <Footer />
+      <Footer services={services} serviceState={serviceState} />
 
       {/* Interactive Overlays & Modals */}
       <VideoModal

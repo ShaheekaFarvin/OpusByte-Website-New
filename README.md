@@ -1,85 +1,167 @@
-# OpusByte - Technology Solutions, Cloud & AI Innovation
+# OpusByte Website and CMS
 
-OpusByte is a technology solutions company dedicated to helping businesses transform ideas into impactful digital products and intelligent business solutions. We combine software engineering excellence, cloud technologies, and artificial intelligence to deliver innovative solutions that drive growth, efficiency, and long-term success.
+This repository contains the OpusByte public website, the CMS admin application, and its Express API.
 
-## 🚀 Quick Start
+## Repository layout
 
-Ensure you have Node.js (v18+) installed.
+```text
+frontend/   Existing public React + Vite site
+admin/      React + Vite CMS dashboard
+backend/    Express API, MongoDB models, authentication, and Cloudinary signing
+```
 
-```bash
-# 1. Install dependencies
+The public website keeps its existing React layout and interactions. Hero, services, projects, team, and testimonials are read from published CMS records through the API.
+
+## Run locally
+
+Requires Node.js 20 or newer, npm, and a reachable MongoDB database. Cloudinary credentials are needed to upload images.
+
+### 1. Install dependencies
+
+From the repository root:
+
+```sh
 npm install
+```
 
-# 2. Run local development server
+### 2. Configure the environment
+
+Create or update the root `.env` file. It is ignored by Git. Set these values:
+
+```dotenv
+NODE_ENV=development
+PORT=4000
+MONGODB_URI=your-mongodb-connection-string
+JWT_SECRET=at-least-32-random-characters
+ADMIN_URL=http://localhost:5174
+PUBLIC_URL=http://localhost:5173
+VITE_API_URL=
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-cloudinary-api-key
+CLOUDINARY_API_SECRET=your-cloudinary-api-secret
+ADMIN_EMAIL=your-admin-email
+ADMIN_PASSWORD=a-unique-password-at-least-12-characters
+```
+
+Keep the Cloudinary API secret and MongoDB connection string only in `.env` or your hosting provider’s secret settings. Do not add them to frontend variables or commit `.env`.
+
+### 3. Create the admin account
+
+Run this once for a new database, or when you intentionally want to reset the admin password to the value in `.env`:
+
+```sh
+npm run create-admin --workspace backend
+```
+
+The command connects to MongoDB and creates or updates the account for `ADMIN_EMAIL`.
+
+### 4. Start the backend
+
+In terminal 1, from the repository root:
+
+```sh
+npm run dev:backend
+```
+
+The API runs at `http://localhost:4000`. Check `http://localhost:4000/api/health`; a ready database should report `connected`.
+
+### 5. Start the admin app
+
+In terminal 2:
+
+```sh
+npm run dev:admin
+```
+
+Open `http://localhost:5174` and sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The admin Vite server proxies `/api` requests to the backend on port 4000.
+
+### 6. Start the public website
+
+In terminal 3, if you also want to work on the public site:
+
+```sh
 npm run dev
-
-# 3. Build for production
-npm run build
-
-# 4. Preview production build
-npm run preview
 ```
 
-The dev server will run on `http://localhost:3000`.
+Open the URL Vite prints, normally `http://localhost:5173`. Local Vite requests proxy `/api` to the backend on port 4000. The Render Blueprint configures `VITE_API_URL` for production; for a manual static-site setup, set it to the public API origin.
 
----
+## Common commands
 
-## 💼 Our Core Services
+| Command | Purpose |
+|---|---|
+| `npm run dev:backend` | Start the Express API in watch mode |
+| `npm run dev:admin` | Start the CMS dashboard |
+| `npm run dev` | Start the public website |
+| `npm run build` | Build both React apps and check backend JavaScript syntax |
+| `npm start` | Start the backend in production mode |
+| `npm run create-admin --workspace backend` | Create or update the admin account from `.env` |
 
-1. **Custom Software Development**: Bespoke enterprise solutions and scalable software architectures.
-2. **Web Application Development**: High-performance, modern, and reactive web applications.
-3. **Mobile Application Development**: Engaging native and cross-platform mobile apps for iOS and Android.
-4. **Desktop Software Solutions**: Robust desktop software engineered for Windows, macOS, and Linux.
-5. **AI Integration & Intelligent Automation**: Predictive models, machine learning, and workflow automation.
-6. **Cloud Migration & Cloud-Native Solutions**: AWS, Azure, and GCP architectures with microservices.
-7. **Legacy System Modernization**: De-risking and modernizing monolithic systems for continuous agility.
-8. **API Development & System Integration**: High-throughput REST & GraphQL integration hubs.
-9. **Software Maintenance & Technical Support**: 24/7 proactive monitoring, security updates, and SLA support.
+## Troubleshooting
 
----
+- **API reports `database: disconnected` or CMS requests return 503:** check `MONGODB_URI`, Atlas network access, and database user permissions, then restart the backend.
+- **Sign-in says authentication is not configured:** set `JWT_SECRET` to at least 32 characters and restart the backend.
+- **Image upload says it is not configured:** check the three Cloudinary variables, then restart the backend.
+- **Admin page cannot reach the API:** make sure the backend is running on port 4000 and `ADMIN_URL` is `http://localhost:5174`.
+- **Admin sign-in fails:** rerun the create-admin command only if you intend to set the database account password to the current `ADMIN_PASSWORD` value in `.env`.
 
-## 🎨 Visual Identity & Design Tokens
+## CMS features
 
-- **Primary Accent (`--thm-primary`):** `#ff5a79` (Coral Crimson)
-- **Secondary Accent (`--thm-secondary`):** `#d4f161` (Electric Lime)
-- **Heading / Dark (`--thm-black`):** `#151515` (Jet Black)
-- **Body Text (`--thm-body-font-color`):** `#6a6a6a` (Slate Gray)
-- **Hero Wash Background (`--thm-hero-bg`):** `#f6fae7`
-- **Team Card Background (`--thm-team-bg`):** `#fafcef`
-- **Typography:**
-  - Headings: `Plus Jakarta Sans`, `Inter Tight`, sans-serif
-  - Body: `Inter Tight`, system-ui, sans-serif
+- Cookie-based administrator login, logout, and password changes.
+- Admin-only CRUD, publishing status, ordering, and search for hero, services, projects, team, and testimonials.
+- Public content reads return published records only.
+- Signed Cloudinary uploads organized under `opusbyte/<section>`.
+- The API serves `admin/dist` in production and exposes a health check at `/api/health`.
 
----
+## Render deployment
 
-## 📂 Source Code Structure
+Deploy these as two separate Render services. Leave **Root Directory** empty for both services so Render runs the commands from this repository's npm-workspace root.
 
-```
-Port/
-├── public/
-│   └── favicon.svg                  # Brand Monogram Favicon
-├── src/
-│   ├── components/
-│   │   ├── Header.jsx               # Navigation Bar, Top Bar, Contact Details
-│   │   ├── MobileDrawer.jsx         # Mobile Navigation Drawer
-│   │   ├── SearchModal.jsx          # Fullscreen Search Lightbox
-│   │   ├── VideoModal.jsx           # Company Overview Video Lightbox
-│   │   ├── HeroBanner.jsx           # Hero Banner with Headline & Value Proposition
-│   │   ├── ServicesSection.jsx      # 9x Full-Spectrum Service Cards
-│   │   ├── AboutSection.jsx         # About OpusByte, Mission & Stats
-│   │   ├── BrandMarquee.jsx         # Enterprise Cloud & Tech Stack Marquee
-│   │   ├── PortfolioSection.jsx     # Case Studies with Interactive Category Tabs
-│   │   ├── CtaBanner.jsx            # Conversion Banner
-│   │   ├── TeamSection.jsx          # Engineering Leadership
-│   │   ├── WorkingProcessSection.jsx# 3-Step Methodology & Delivery Lifecycle
-│   │   ├── TestimonialsSection.jsx  # Client Reviews & Testimonials Carousel
-│   │   ├── BlogSection.jsx          # Technology Articles & Engineering Insights
-│   │   ├── Footer.jsx               # Proposal Request Form & Footer Navigation
-│   │   └── BackToTop.jsx            # Scroll-to-Top Floating Button
-│   ├── App.jsx                      # Root Application Layout
-│   ├── main.jsx                     # Vite React Mounting
-│   └── index.css                    # Design Tokens, Layouts & Keyframe Animations
-├── index.html                       # Base HTML Template
-├── vite.config.js                   # Vite Setup
-└── package.json                     # Node Configuration
-```
+### 1. Admin portal and API Web Service
+
+In Render, choose **New > Web Service**, connect this GitHub repository, and use:
+
+| Render field | Value |
+|---|---|
+| Runtime | Node |
+| Build Command | `npm ci && npm run build:admin` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+| Instance plan | Free for initial setup, or a paid plan for an always-on production API |
+
+Add these environment variables:
+
+| Key | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | A unique random value with at least 32 characters |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+
+Render supplies `PORT`. Leave `ADMIN_URL` unset for the initial `onrender.com` deployment; the backend uses Render's `RENDER_EXTERNAL_URL` automatically. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are only needed by the admin bootstrap command, not by the running web service. `PUBLIC_URL` is not required because public reads have their own read-only CORS handling.
+
+After the service deploys, copy its URL, such as `https://opusbyte-admin-api.onrender.com`. The admin portal is served from this same URL. Check its health at `/api/health`.
+
+### 2. Public Static Site
+
+In Render, choose **New > Static Site**, connect the same repository, and use:
+
+| Render field | Value |
+|---|---|
+| Build Command | `npm ci && npm run build:public` |
+| Publish Directory | `frontend/dist` |
+
+Set `VITE_API_URL` to the Web Service URL copied above, with no trailing slash. This value is embedded into the public site during its build. Redeploy the Static Site after changing it.
+
+If the Atlas database does not already contain the admin account, run `npm run create-admin --workspace backend` from your computer. The root `.env` must point to the same Atlas database and contain `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Skip this if that account already exists in the target database.
+
+Render's free web service plan spins down after 15 minutes without requests and takes time to wake up. Use a paid plan if the public API needs to stay available without cold starts.
+
+### Custom domains
+
+Add the public domain to the Static Site and the admin domain to the Web Service in Render. Set the Web Service's `ADMIN_URL` to the exact admin HTTPS origin without a trailing slash. If the Web Service uses a custom API domain, update `VITE_API_URL` on the Static Site and redeploy it. The public domain does not need an allowlist entry because the public API returns published content only and never accepts writes. This deployment setup does not change the local `.env`, Vite ports, or `npm run dev*` commands.
+
+## Environment variables
+
+See `.env.example` for the full list. `MONGODB_URI` and `JWT_SECRET` are required in production. Cloudinary values are required for image uploads. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are used by the administrator bootstrap command and are not needed by the running web service after the account is created.

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
-import { allServices, serviceDetail } from '../services';
+import { serviceDetail } from '../services';
+import { ContentMessage } from '../useCmsContent';
 
 function ServiceHeading({ item, mobile = false }) {
   const Title = mobile ? 'span' : 'h3';
@@ -10,7 +11,7 @@ function ServiceHeading({ item, mobile = false }) {
       <Title className="service-card-title">{item.title}</Title>
       <span className="service-photo">
         <img
-          src={`${import.meta.env.BASE_URL}services/${item.artwork}.webp`}
+          src={item.image?.url || item.image || `${import.meta.env.BASE_URL}services/${item.artwork || 'software'}.webp`}
           alt=""
           width="800"
           height="720"
@@ -54,7 +55,7 @@ function ServiceFlowCard({ item, onSelect, duplicate }) {
   );
 }
 
-function ServicesCarousel({ onSelect }) {
+function ServicesCarousel({ services, onSelect }) {
   const viewport = useRef(null);
   const drag = useRef(null);
   const hovered = useRef(false);
@@ -127,7 +128,8 @@ function ServicesCarousel({ onSelect }) {
 
   const step = direction => {
     const row = viewport.current;
-    const stride = row.firstElementChild.offsetWidth / allServices.length;
+    if (!services.length) return;
+    const stride = row.firstElementChild.offsetWidth / services.length;
     row.scrollBy({
       left: direction * stride,
       behavior: hovered.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'
@@ -168,7 +170,7 @@ function ServicesCarousel({ onSelect }) {
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag} onPointerLeave={stopDrag}>
         {[-1, 0, 1].map(copy => (
           <div className="services-marquee-group" key={copy} aria-hidden={copy !== 0}>
-            {allServices.map(item => (
+            {services.map(item => (
               <ServiceFlowCard key={item.id} item={item} onSelect={onSelect} duplicate={copy !== 0} />
             ))}
           </div>
@@ -182,8 +184,12 @@ function ServicesCarousel({ onSelect }) {
   );
 }
 
-export default function ServicesSection({ onSelectDetail }) {
-  const [openMobileId, setOpenMobileId] = useState(allServices[0]?.id);
+export default function ServicesSection({ services = [], serviceState, onSelectDetail }) {
+  const [openMobileId, setOpenMobileId] = useState(null);
+
+  useEffect(() => {
+    if (services.length && !services.some(item => item.id === openMobileId)) setOpenMobileId(services[0].id);
+  }, [services, openMobileId]);
 
   const handleSelect = (item) => {
     onSelectDetail?.(serviceDetail(item));
@@ -206,11 +212,11 @@ export default function ServicesSection({ onSelectDetail }) {
         </div>
       </div>
 
-      <ServicesCarousel onSelect={handleSelect} />
+      {services.length ? <ServicesCarousel services={services} onSelect={handleSelect} /> : <ContentMessage loading={serviceState.loading} error={serviceState.error} label="services" />}
 
       {/* Mobile (<= 768px): Interactive Accordion Dropdown List */}
-      <div className="container services-mobile-stack">
-        {allServices.map((item) => {
+      {services.length > 0 && <div className="container services-mobile-stack">
+        {services.map((item) => {
           const isOpen = openMobileId === item.id;
           return (
             <div
@@ -238,7 +244,7 @@ export default function ServicesSection({ onSelectDetail }) {
                   </p>
 
                   <div className="service-mobile-tags">
-                    {item.highlights.map((tag) => (
+                    {(item.highlights || []).map((tag) => (
                       <span key={tag} className="service-mobile-tag-pill">
                         {tag}
                       </span>
@@ -259,7 +265,7 @@ export default function ServicesSection({ onSelectDetail }) {
             </div>
           );
         })}
-      </div>
+      </div>}
     </section>
   );
 }

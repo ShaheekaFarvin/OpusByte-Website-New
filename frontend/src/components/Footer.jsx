@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { contactEmail } from '../contact';
-import { allServices } from '../services';
+import { ContentMessage } from '../useCmsContent';
 import {
   ArrowUpRight,
   Check,
@@ -14,19 +14,23 @@ import {
   Youtube
 } from 'lucide-react';
 
-const inquiryTopics = allServices.map((service) => service.title);
+export default function Footer({ services = [], serviceState }) {
+  const inquiryTopics = services.map(service => service.title);
+  const [selectedTopic, setSelectedTopic] = useState('');
 
-export default function Footer() {
-  const [selectedTopic, setSelectedTopic] = useState(inquiryTopics[0]);
+  useEffect(() => {
+    if (inquiryTopics.length && !inquiryTopics.includes(selectedTopic)) setSelectedTopic(inquiryTopics[0]);
+  }, [inquiryTopics.join('|'), selectedTopic]);
+  const activeTopic = inquiryTopics.includes(selectedTopic) ? selectedTopic : inquiryTopics[0] || 'General inquiry';
 
   const handleSubmit = (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const subject = 'Proposal request: ' + selectedTopic;
+    const subject = 'Proposal request: ' + activeTopic;
     const body = [
       'Name: ' + data.get('fullName').trim(),
       'Email: ' + data.get('email').trim(),
-      'Project focus: ' + selectedTopic,
+      'Project focus: ' + activeTopic,
       '',
       data.get('message').trim()
     ].join('\r\n');
@@ -44,7 +48,7 @@ export default function Footer() {
             <fieldset className="quote-topics">
               <legend>Project focus</legend>
               <div className="quote-topic-chips">
-                {inquiryTopics.map((topic) => (
+                {inquiryTopics.length ? inquiryTopics.map((topic) => (
                   <label key={topic} className="topic-chip">
                     <input
                       type="radio"
@@ -55,7 +59,7 @@ export default function Footer() {
                     />
                     <span>{topic}<Check size={15} aria-hidden="true" /></span>
                   </label>
-                ))}
+                )) : <ContentMessage loading={serviceState.loading} error={serviceState.error} label="service topics" />}
               </div>
             </fieldset>
           </div>
@@ -65,7 +69,7 @@ export default function Footer() {
               <span id="proposal-focus-label">Project focus</span>
               <output aria-labelledby="proposal-focus-label">
                 <Check size={15} aria-hidden="true" />
-                {selectedTopic}
+                {activeTopic}
               </output>
             </div>
             <div className="quote-contact-row">
@@ -126,7 +130,7 @@ export default function Footer() {
           <div className="footer-widget">
             <h3 className="widget-title">Core Services</h3>
             <ul className="footer-links-list">
-              {allServices.slice(0, 3).map(({ id, title }) => (
+              {services.slice(0, 3).map(({ id, title }) => (
                 <li key={id}><a href="#services">{title}</a></li>
               ))}
             </ul>
@@ -136,7 +140,7 @@ export default function Footer() {
           <div className="footer-widget">
             <h3 className="widget-title">AI &amp; Cloud</h3>
             <ul className="footer-links-list">
-              {allServices.slice(3).map(({ id, title }) => (
+              {services.slice(3).map(({ id, title }) => (
                 <li key={id}><a href="#services">{title}</a></li>
               ))}
               

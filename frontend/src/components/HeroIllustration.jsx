@@ -1,21 +1,21 @@
 import React from 'react';
 import { BrainCircuit, CloudUpload, CodeXml } from 'lucide-react';
-import { allServices, serviceDetail } from '../services';
+import { serviceDetail } from '../services';
 
 // The artwork, connectors and buttons share a 620 × 502 design space.
 const callouts = [
   {
-    id: 1, label: 'Software Engineering', Icon: CodeXml,
+    artwork: 'software', label: 'Software Engineering', Icon: CodeXml,
     x: 110, y: 84, path: 'M110 106 V137 A41 41 0 0 0 151 178 H183',
     anchor: [183, 178], port: [110, 106]
   },
   {
-    id: 4, label: 'Artificial Intelligence', Icon: BrainCircuit,
+    artwork: 'ai', label: 'Artificial Intelligence', Icon: BrainCircuit,
     x: 525, y: 212, path: 'M460 212 H435 C414 212 410 201 390 201',
     anchor: [390, 201], port: [460, 212]
   },
   {
-    id: 5, label: 'Cloud Technologies', Icon: CloudUpload,
+    artwork: 'cloud', label: 'Cloud Technologies', Icon: CloudUpload,
     x: 427, y: 379, path: 'M357 379 H334 A35 35 0 0 1 299 344 V330',
     anchor: [299, 330], port: [357, 379]
   }
@@ -62,33 +62,31 @@ function MetalReflection() {
   );
 }
 
-export default function HeroIllustration({ onSelectDetail }) {
+export default function HeroIllustration({ services = [], heroImage, onSelectDetail }) {
   return (
     <div className="hero-illustration">
-      <div className="hero-assembly">
-        <img src={`${import.meta.env.BASE_URL}hero-stack.png`} alt="" width="1254" height="1254" decoding="async" draggable="false" />
+      <div className={`hero-assembly${heroImage ? ' has-custom-image' : ''}`}>
+        {heroImage
+          ? <img className="hero-custom-asset" src={heroImage} alt="" />
+          : <img src={`${import.meta.env.BASE_URL}hero-stack.png`} alt="" width="1254" height="1254" decoding="async" draggable="false" />}
         <MetalReflection />
       </div>
       <div className="hero-annotations">
-        {callouts.map(({ id, label, Icon, x, y, path, anchor, port }, index) => {
-          const service = allServices.find(item => item.id === id);
+        {callouts.map(({ artwork, label, Icon, x, y, path, anchor, port }, index) => {
+          const service = services.find(item => item.artwork === artwork);
           return (
-            <div className="hero-callout" key={id} style={{ '--delay': `-${index * 1.4}s`, '--enter': `${380 + index * 180}ms` }}>
+            <div className="hero-callout" key={artwork} style={{ '--delay': `-${index * 1.4}s`, '--enter': `${380 + index * 180}ms` }}>
               <svg viewBox="0 0 620 502" aria-hidden="true">
                 <path d={path} className="hero-wire" />
                 <path d={path} className="hero-signal" pathLength="100" />
                 <circle cx={port[0]} cy={port[1]} r="3.5" />
                 <circle cx={anchor[0]} cy={anchor[1]} r="4" className="hero-node" />
               </svg>
-              <button
-                type="button"
-                className="hero-label"
-                style={{ '--x': `${x / 620 * 100}%`, top: `${y / 502 * 100}%` }}
-                onClick={() => onSelectDetail(serviceDetail(service))}
-              >
-                <span><Icon strokeWidth={2.6} aria-hidden="true" /></span>
-                {label.replace(' ', '\n')}
-              </button>
+              {service ? <button type="button" className="hero-label" style={{ '--x': `${x / 620 * 100}%`, top: `${y / 502 * 100}%` }} onClick={() => onSelectDetail(serviceDetail(service))}>
+                <span><Icon strokeWidth={2.6} aria-hidden="true" /></span>{label.replace(' ', '\n')}
+              </button> : <span className="hero-label" style={{ '--x': `${x / 620 * 100}%`, top: `${y / 502 * 100}%` }}>
+                <span><Icon strokeWidth={2.6} aria-hidden="true" /></span>{label.replace(' ', '\n')}
+              </span>}
             </div>
           );
         })}
