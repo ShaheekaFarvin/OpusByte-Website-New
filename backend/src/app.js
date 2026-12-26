@@ -29,7 +29,14 @@ const publicContentCors = cors({ origin: true, credentials: false, methods: ['GE
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      connectSrc: ["'self'", 'https://api.cloudinary.com']
+    }
+  }
+}));
 app.use((req, res, next) => {
   if (req.method === 'GET' && /^\/api\/v1\/content\/[^/]+$/.test(req.path)) {
     return publicContentCors(req, res, next);
