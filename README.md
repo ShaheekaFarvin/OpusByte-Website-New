@@ -123,7 +123,7 @@ In Render, choose **New > Web Service**, connect this GitHub repository, and use
 | Render field | Value |
 |---|---|
 | Runtime | Node |
-| Build Command | `npm ci && npm run build:admin` |
+| Build Command | `npm ci --include=dev && npm run build:admin` |
 | Start Command | `npm start` |
 | Health Check Path | `/api/health` |
 | Instance plan | Free for initial setup, or a paid plan for an always-on production API |
@@ -149,7 +149,7 @@ In Render, choose **New > Static Site**, connect the same repository, and use:
 
 | Render field | Value |
 |---|---|
-| Build Command | `npm ci && npm run build:public` |
+| Build Command | `npm ci --include=dev && npm run build:public` |
 | Publish Directory | `frontend/dist` |
 
 Set `VITE_API_URL` to the Web Service URL copied above, with no trailing slash. This value is embedded into the public site during its build. Redeploy the Static Site after changing it.
