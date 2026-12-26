@@ -33,7 +33,8 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   contentSecurityPolicy: {
     directives: {
-      connectSrc: ["'self'", 'https://api.cloudinary.com']
+      connectSrc: ["'self'", 'https://api.cloudinary.com'],
+      imgSrc: ["'self'", 'data:', 'https://res.cloudinary.com']
     }
   }
 }));
