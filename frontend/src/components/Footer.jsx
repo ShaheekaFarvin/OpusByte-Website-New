@@ -7,11 +7,7 @@ import {
   UserRound,
   MapPin,
   Phone,
-  Mail,
-  Linkedin,
-  Github,
-  Twitter,
-  Youtube
+  Mail
 } from 'lucide-react';
 
 export default function Footer({ services = [], serviceState }) {
@@ -118,12 +114,6 @@ export default function Footer({ services = [], serviceState }) {
             <p className="footer-about-text">
               We combine software engineering excellence, cloud technologies, and artificial intelligence to deliver innovative solutions that drive growth, efficiency, and long-term success.
             </p>
-            <div className="footer-social-links">
-              <a href="#" aria-label="LinkedIn"><Linkedin size={16} /></a>
-              <a href="#" aria-label="GitHub"><Github size={16} /></a>
-              <a href="#" aria-label="Twitter"><Twitter size={16} /></a>
-              <a href="#" aria-label="YouTube"><Youtube size={16} /></a>
-            </div>
           </div>
 
           {/* Col 2: Core Services */}
@@ -153,11 +143,14 @@ export default function Footer({ services = [], serviceState }) {
             <ul className="footer-contact-info">
               <li>
                 <span className="contact-icon-chip"><MapPin size={15} /></span>
-                <span>100 Innovation Way, Suite 400, Technology Corridor, NY 10001</span>
+                <span>11 Kathiyar Road, Eravur</span>
               </li>
               <li>
                 <span className="contact-icon-chip"><Phone size={15} /></span>
-                <a href="tel:18005550198">+1 (800) 555-0198</a>
+                <div className="footer-phone-list">
+                  <a href="tel:+94752958134">+94 75 295 8134</a>
+                  
+                </div>
               </li>
               <li>
                 <span className="contact-icon-chip"><Mail size={15} /></span>
@@ -171,13 +164,8 @@ export default function Footer({ services = [], serviceState }) {
         <div className="footer-bottom-bar">
           <div className="footer-bottom-left">
             <p>
-              © 2026 <strong>OpusByte</strong>. Driven by innovation, guided by quality.
+              © 2027 <strong>OpusByte</strong>. Driven by innovation, guided by quality.
             </p>
-          </div>
-          <div className="footer-legal-links">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-            <a href="#">Security &amp; Compliance</a>
           </div>
         </div>
       </div>

@@ -2683,6 +2683,12 @@ textarea {
   color: var(--thm-body-font-color);
 }
 
+.footer-phone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .contact-icon-chip {
   width: 28px;
   height: 28px;
