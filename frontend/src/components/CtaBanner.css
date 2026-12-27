@@ -122,8 +122,8 @@
   padding: 15px 28px;
   border: 1px solid rgb(255 255 255 / 20%);
   border-radius: 999px;
-  background: var(--cta-olive);
-  box-shadow: 0 12px 34px rgb(123 135 45 / 28%), inset 0 1px 0 rgb(255 255 255 / 38%);
+  background: #baff08;
+  box-shadow: 0 12px 34px rgb(123 205 0 / 25%), inset 0 1px 0 rgb(255 255 255 / 42%);
   color: #081006;
   font-size: clamp(16px, 1.25vw, 20px);
   font-weight: 700;
@@ -139,8 +139,8 @@
 
 .cta-button:hover {
   transform: translateY(-2px);
-  background: #b9c967;
-  box-shadow: 0 16px 36px rgb(123 135 45 / 34%), inset 0 1px 0 rgb(255 255 255 / 42%);
+  background: #c9ff35;
+  box-shadow: 0 16px 36px rgb(123 205 0 / 31%), inset 0 1px 0 rgb(255 255 255 / 48%);
 }
 
 .cta-button:hover svg {
