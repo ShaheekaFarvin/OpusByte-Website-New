@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   width: min(1600px, calc(100% - 48px));
-  min-height: clamp(390px, 31.6vw, 538px);
+  min-height: clamp(340px, 26vw, 450px);
   margin: 0 auto;
   overflow: hidden;
   border: 1px solid rgb(177 224 35 / 18%);
@@ -175,7 +175,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    min-height: 410px;
+    min-height: 360px;
   }
 
   .cta-content {
