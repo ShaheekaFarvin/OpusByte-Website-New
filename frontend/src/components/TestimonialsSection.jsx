@@ -44,6 +44,8 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
   const viewport = useRef(null);
   const drag = useRef(null);
   const dragged = useRef(false);
+  const trackCopies = testimonials.length < 3 ? [-2, -1, 0, 1, 2] : [-1, 0, 1];
+  const leadingCopies = testimonials.length < 3 ? 2 : 1;
 
   useLayoutEffect(() => {
     const row = viewport.current;
@@ -60,9 +62,9 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
     const getBaseScroll = () => {
       const card = track.firstElementChild;
       if (mobileOrTablet.matches && card) {
-        return width * 2 - (row.clientWidth - card.offsetWidth) / 2;
+        return width * leadingCopies - (row.clientWidth - card.offsetWidth) / 2;
       }
-      return width * 2;
+      return width * leadingCopies;
     };
 
     const advance = () => {
@@ -222,7 +224,7 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
             if (dragged.current && event.detail) event.stopPropagation();
           }}
         >
-          {[-2, -1, 0, 1, 2, 3].map(copy => (
+          {trackCopies.map(copy => (
             <div className="testimonials-marquee-track" key={copy} aria-hidden={copy !== 0}>
               {testimonials.map(item => (
                 <TestimonialCard key={item.id} item={item} onSelect={openTestimonial} duplicate={copy !== 0} />

@@ -16,17 +16,16 @@ export default function usePageMotion() {
 
     const paint = () => {
       frame = 0;
+      if (!pointer) return;
       const { target, clientX, clientY } = pointer;
       const button = target.closest('.thm-btn, .play-pulse-circle');
       const bounds = button?.getBoundingClientRect();
-      const area = hero.contains(target) && hero.getBoundingClientRect();
+      const area = hero.getBoundingClientRect();
 
-      if (area) {
-        const x = clientX - area.left;
-        const y = clientY - area.top;
-        artwork.style.setProperty('--pan-x', (2 * x / area.width - 1).toFixed(3));
-        artwork.style.setProperty('--pan-y', (2 * y / area.height - 1).toFixed(3));
-      }
+      const x = clientX - area.left;
+      const y = clientY - area.top;
+      artwork.style.setProperty('--pan-x', (2 * x / area.width - 1).toFixed(3));
+      artwork.style.setProperty('--pan-y', (2 * y / area.height - 1).toFixed(3));
       if (bounds) {
         const x = (clientX - bounds.left) / bounds.width - 0.5;
         const y = (clientY - bounds.top) / bounds.height - 0.5;
@@ -40,14 +39,28 @@ export default function usePageMotion() {
       pointer = event;
       if (!frame) frame = requestAnimationFrame(paint);
     };
-    const stop = () => {
-      document.removeEventListener('pointermove', move);
+    const reset = () => {
+      pointer = null;
       cancelAnimationFrame(frame);
       frame = 0;
+      artwork.style.removeProperty('--pan-x');
+      artwork.style.removeProperty('--pan-y');
+      hero.querySelectorAll('.thm-btn, .play-pulse-circle').forEach(button => {
+        button.style.removeProperty('--pull-x');
+        button.style.removeProperty('--pull-y');
+      });
+    };
+    const stop = () => {
+      hero.removeEventListener('pointermove', move);
+      hero.removeEventListener('pointerleave', reset);
+      reset();
     };
     const sync = () => {
-      if (motion.matches) document.addEventListener('pointermove', move, { passive: true });
-      else stop();
+      stop();
+      if (motion.matches) {
+        hero.addEventListener('pointermove', move, { passive: true });
+        hero.addEventListener('pointerleave', reset);
+      }
     };
     sync();
     motion.addEventListener('change', sync);

@@ -189,8 +189,8 @@ textarea {
 /* Universal 3D Glass Card Utility */
 .card-3d {
   background: var(--thm-surface-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--thm-border-color);
   box-shadow: var(--shadow-md), inset 0 1px 0 var(--thm-specular-top);
   transform-style: preserve-3d;
@@ -728,8 +728,8 @@ textarea {
   position: absolute;
   z-index: 5;
   background: var(--thm-surface-elevated);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--thm-border-hover);
   border-radius: 14px;
   box-shadow: var(--shadow-lg), inset 0 1px 0 var(--thm-specular-top);
@@ -944,8 +944,8 @@ textarea {
   border-radius: 20px;
   border: 1px solid var(--thm-border-color);
   background: var(--thm-surface-card);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1507,7 +1507,7 @@ textarea {
   min-height: 66px;
   padding: 10px 12px;
   background: color-mix(in srgb, var(--thm-surface-card) 92%, white);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--thm-border-color);
   border-radius: 13px;
   box-shadow: var(--shadow-sm);

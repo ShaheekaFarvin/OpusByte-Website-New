@@ -143,6 +143,21 @@ Render supplies `PORT`. Leave `ADMIN_URL` unset for the initial `onrender.com` d
 
 After the service deploys, copy its URL, such as `https://opusbyte-admin-api.onrender.com`. The admin portal is served from this same URL. Check its health at `/api/health`.
 
+### Keep a free Render web service awake with UptimeRobot
+
+The backend already exposes the public `GET /api/health` endpoint. In UptimeRobot, add an **HTTP(s)** monitor with these settings:
+
+| Setting | Value |
+|---|---|
+| Friendly name | `OpusByte Render API` |
+| URL | `https://<your-render-web-service>.onrender.com/api/health` |
+| Monitoring interval | `5 minutes` (UptimeRobot Free) |
+| Alert contacts | Your preferred email or app notification |
+
+Replace the example host with the Web Service URL shown in Render. Leave the monitor enabled. UptimeRobot's free 5-minute checks arrive before Render's 15-minute idle timeout, so the requests keep the service warm. Render says a sleeping free service can take about a minute to start after a request.
+
+**Usage note:** a service kept awake around the clock uses about 720 hours in a 30-day month. Render currently includes 750 free instance hours per workspace, shared across its free web services, so this monitor can use nearly all of that monthly allowance.
+
 ### 2. Public Static Site
 
 In Render, choose **New > Static Site**, connect the same repository, and use:
