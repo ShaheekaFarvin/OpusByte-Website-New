@@ -25,7 +25,7 @@ export default function PortfolioSection({ projects = [], projectState, onSelect
     <section className="project-two" id="portfolio">
       <div className="container">
         <div className="sec-title text-center" style={{ marginBottom: '26px' }}>
-          <h2>Our Impactful <span className="text-glow-accent">Digital Solutions</span></h2>
+          <h2>Our Impactful <span className="text-glow-accent">Digital Works</span></h2>
           <p className="sec-subtitle">
             Explore how we&apos;ve helped businesses solve real challenges through custom software, AI, automation, and cloud solutions.
           </p>
