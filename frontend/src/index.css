@@ -2067,7 +2067,8 @@ textarea {
 .testimonials-marquee-wrapper {
   position: relative;
   z-index: 2;
-  width: 100%;
+  width: min(1240px, calc(100% - 40px));
+  margin-inline: auto;
   overflow: hidden;
   padding: 12px 0;
 }
@@ -2111,29 +2112,12 @@ textarea {
   cursor: grabbing;
 }
 
-@keyframes testimonialLoop {
-  to { transform: translateX(-100%); }
-}
-
 .testimonials-marquee-track {
   display: flex;
   flex: none;
   align-items: stretch;
   gap: 20px;
   padding-right: 20px;
-  /* A full track at the previous half-track speed keeps the loop seamless. */
-  animation: testimonialLoop 92s linear infinite;
-}
-
-@media (hover: hover) {
-  .testimonials-marquee-wrapper:hover .testimonials-marquee-track {
-    animation-play-state: paused;
-  }
-}
-
-.testimonials-marquee-row:is(:active, .is-scrolling, .is-dragging) .testimonials-marquee-track,
-.testimonials-marquee-wrapper:has(:focus-visible) .testimonials-marquee-track {
-  animation-play-state: paused;
 }
 
 .testimonial-flow-card:focus-visible {
@@ -2141,14 +2125,8 @@ textarea {
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .testimonials-marquee-track {
-    animation: none;
-  }
-}
-
 .testimonial-flow-card {
-  width: 390px;
+  width: calc((100vw - 80px) / 3);
   flex-shrink: 0;
   border-radius: 16px;
   padding: 24px 24px 22px;
@@ -2157,7 +2135,17 @@ textarea {
   justify-content: space-between;
 }
 
+@media (min-width: 1280px) {
+  .testimonial-flow-card {
+    width: 400px;
+  }
+}
+
 @media (max-width: 1024px) {
+  .testimonials-marquee-wrapper {
+    width: 100%;
+  }
+
   .testimonials-marquee-wrapper::before,
   .testimonials-marquee-wrapper::after {
     display: none;
@@ -2169,7 +2157,6 @@ textarea {
   }
 
   .testimonials-marquee-track {
-    animation: none;
     gap: 64px;
     padding-right: 64px;
   }

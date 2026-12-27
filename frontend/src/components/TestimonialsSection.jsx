@@ -49,11 +49,13 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
     const row = viewport.current;
     if (!testimonials.length || !row?.firstElementChild?.firstElementChild) return;
     const track = row.firstElementChild;
+    const wrapper = row.parentElement;
     const mobileOrTablet = window.matchMedia('(max-width: 1024px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0;
     let timer;
     let autoTimer;
+    let hovered = false;
 
     const getBaseScroll = () => {
       const card = track.firstElementChild;
@@ -65,7 +67,8 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
 
     const advance = () => {
       if (!width || drag.current) return;
-      const stride = width / testimonials.length;
+      const cardsPerStep = mobileOrTablet.matches ? 1 : 3;
+      const stride = (width / testimonials.length) * cardsPerStep;
       row.scrollBy({
         left: stride,
         behavior: reducedMotion.matches ? 'instant' : 'smooth'
@@ -74,9 +77,17 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
 
     const restartAutoSlide = () => {
       clearInterval(autoTimer);
-      if (mobileOrTablet.matches && !reducedMotion.matches) {
+      if (!hovered && !reducedMotion.matches) {
         autoTimer = setInterval(advance, 3000);
       }
+    };
+    const pauseOnHover = () => {
+      hovered = true;
+      clearInterval(autoTimer);
+    };
+    const resumeAfterHover = () => {
+      hovered = false;
+      restartAutoSlide();
     };
 
     // Leave two full copies to the left for native scrolling in either direction.
@@ -109,6 +120,8 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
     resize.observe(row);
     mobileOrTablet.addEventListener('change', measure);
     reducedMotion.addEventListener('change', restartAutoSlide);
+    wrapper?.addEventListener('mouseenter', pauseOnHover);
+    wrapper?.addEventListener('mouseleave', resumeAfterHover);
     row.addEventListener('scroll', pause, { passive: true });
     row.addEventListener('pointerdown', restartAutoSlide, { passive: true });
     row.addEventListener('lostpointercapture', pause);
@@ -118,6 +131,8 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
       resize.disconnect();
       mobileOrTablet.removeEventListener('change', measure);
       reducedMotion.removeEventListener('change', restartAutoSlide);
+      wrapper?.removeEventListener('mouseenter', pauseOnHover);
+      wrapper?.removeEventListener('mouseleave', resumeAfterHover);
       row.removeEventListener('scroll', pause);
       row.removeEventListener('pointerdown', restartAutoSlide);
       row.removeEventListener('lostpointercapture', pause);
@@ -127,7 +142,8 @@ export default function TestimonialsSection({ testimonials = [], testimonialStat
   const step = direction => {
     const row = viewport.current;
     if (!testimonials.length || !row?.firstElementChild) return;
-    const stride = row.firstElementChild.offsetWidth / testimonials.length;
+    const cardsPerStep = window.matchMedia('(max-width: 1024px)').matches ? 1 : 3;
+    const stride = (row.firstElementChild.offsetWidth / testimonials.length) * cardsPerStep;
     row.scrollBy({
       left: direction * stride,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
