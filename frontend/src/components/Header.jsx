@@ -231,7 +231,6 @@ export default function Header() {
           {contactButton}
           <div className="nav-contacts nav-mobile-only">
             <a href="tel:+94752958134" onClick={closeMenu}><Phone size={15} />+94 75 295 8134</a>
-            <a href="tel:+94762293818" onClick={closeMenu}><Phone size={15} />+94 76 229 3818</a>
             <a href={`mailto:${contactEmail}`} onClick={closeMenu}><Mail size={15} />{contactEmail}</a>
           </div>
         </nav>
