@@ -204,7 +204,7 @@ export default function ServicesSection({ services = [], serviceState, onSelectD
       <div className="container">
         <div className="sec-title text-center">
           <h2>
-            Comprehensive <span className="text-glow-accent">Technology</span> Solutions
+            Comprehensive <span className="text-glow-accent">Technology</span> Services
           </h2>
           <p className="sec-subtitle">
             From concept to deployment, we provide end-to-end solutions for your digital journey.
