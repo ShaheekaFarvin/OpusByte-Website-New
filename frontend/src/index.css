@@ -1659,6 +1659,58 @@ textarea {
   position: relative;
   padding: 76px 0;
   background-color: var(--thm-body-background);
+  overflow: hidden;
+}
+
+.portfolio-network-corner {
+  position: absolute;
+  z-index: 0;
+  top: 6px;
+  width: min(33vw, 500px);
+  height: 280px;
+  color: #6b7c3f;
+  opacity: .72;
+  pointer-events: none;
+}
+
+.portfolio-network-left {
+  left: -42px;
+  mask-image: linear-gradient(to right, #000 0%, #000 46%, transparent 100%);
+}
+
+.portfolio-network-right {
+  right: -42px;
+  transform: scaleX(-1);
+  mask-image: linear-gradient(to right, #000 0%, #000 46%, transparent 100%);
+}
+
+.portfolio-network-lines line {
+  stroke: currentColor;
+  stroke-width: .8;
+  opacity: .42;
+  animation: network-line-breathe 6s ease-in-out var(--delay) infinite;
+}
+
+.portfolio-network-dots circle {
+  fill: #65752a;
+  opacity: .55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: network-node-breathe 5.5s ease-in-out var(--delay) infinite;
+}
+
+@keyframes network-line-breathe {
+  50% { opacity: .62; }
+}
+
+@keyframes network-node-breathe {
+  0%, 76%, 100% { opacity: .38; transform: scale(.92); fill: #65752a; }
+  84% { opacity: .9; transform: scale(1.28); fill: #849b25; }
+}
+
+.project-two > .container {
+  position: relative;
+  z-index: 1;
 }
 
 .portfolio-header-flex {
@@ -1713,6 +1765,12 @@ textarea {
 }
 
 @media (max-width: 600px) {
+  .portfolio-network-corner {
+    width: 40vw;
+    height: 220px;
+    opacity: .48;
+  }
+
   .portfolio-grid {
     grid-template-columns: 1fr;
   }
