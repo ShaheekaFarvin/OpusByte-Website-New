@@ -70,7 +70,11 @@ export default function HeroBanner({ hero, heroState, services, onOpenVideo, onS
                   <span className="video-btn-text"><span className="label">Watch Company</span><span className="title">Overview Video</span></span>
                 </button>
               </div>
-            </> : <ContentMessage loading={heroState.loading} error={heroState.error} label="hero content" />}
+            </> : heroState.loading ? (
+              <div className="hero-loading" role="status" aria-label="Loading hero content">
+                <span className="hero-loading-spinner" aria-hidden="true" />
+              </div>
+            ) : <ContentMessage loading={false} error={heroState.error} label="hero content" />}
           </div>
 
           <HeroIllustration services={services} heroImage={hero?.image?.url} onSelectDetail={onSelectDetail} />
