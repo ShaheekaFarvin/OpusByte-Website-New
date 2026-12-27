@@ -1304,6 +1304,19 @@ textarea {
   overflow: hidden;
 }
 
+.technologies-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(calc(100% - 40px), 1180px);
+  height: .5px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #62684d 12%, #62684d 88%, transparent);
+  opacity: .32;
+  pointer-events: none;
+}
+
 .tech-glow {
   width: 560px;
   height: 260px;
