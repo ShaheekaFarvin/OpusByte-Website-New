@@ -2,35 +2,45 @@ import React, { useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { ContentMessage, safeExternalLink } from '../useCmsContent';
 
-function TeamCard({ member }) {
+function TeamCard({ member, pinnedId, setPinnedId }) {
   const trigger = useRef(null);
-  const [mode, setMode] = useState(null);
-  const active = mode !== null;
+  const [hovered, setHovered] = useState(false);
+  const pinned = pinnedId === member.id;
+  const active = pinned || hovered;
 
   const closeProfile = () => {
-    setMode(null);
+    if (pinned) setPinnedId(null);
+    setHovered(false);
     trigger.current?.focus({ preventScroll: true });
   };
 
   return (
     <article
       className={`team-card${active ? ' is-open' : ''}`}
-      onPointerEnter={event => { if (event.pointerType === 'mouse' && !active) setMode('hover'); }}
+      onPointerEnter={event => { if (event.pointerType === 'mouse' && !pinned) setHovered(true); }}
       onPointerLeave={event => {
-        if (mode === 'hover' && !event.currentTarget.querySelector(':focus-visible')) setMode(null);
+        if (hovered && !event.currentTarget.querySelector(':focus-visible')) setHovered(false);
       }}
       onBlur={event => {
         const card = event.currentTarget;
-        if (mode === 'hover' && !card.contains(event.relatedTarget) && !card.matches(':hover')) setMode(null);
+        if (hovered && !card.contains(event.relatedTarget) && !card.matches(':hover')) setHovered(false);
       }}
       onKeyDown={event => { if (event.key === 'Escape' && active) closeProfile(); }}
     >
-      <button type="button" ref={trigger} className="team-trigger" aria-expanded={active} aria-controls={`team-profile-${member.id}`} onClick={() => setMode(active ? null : 'pinned')}>
+      <button type="button" ref={trigger} className="team-trigger" aria-expanded={active} aria-controls={`team-profile-${member.id}`} onClick={() => { setHovered(false); setPinnedId(pinned ? null : member.id); }}>
         <span className="team-box-stage"><img loading="lazy" decoding="async" src={member.image?.url || member.image || `${import.meta.env.BASE_URL}Logo.svg`} alt={member.image ? member.name : ''} /></span>
         <span className="team-base-info"><strong>{member.name}</strong><span className="team-role">{member.role}</span></span>
       </button>
 
-      <div className="team-profile" id={`team-profile-${member.id}`} aria-hidden={!active}>
+      <div
+        className="team-profile"
+        id={`team-profile-${member.id}`}
+        aria-hidden={!active}
+        onClick={event => {
+          if (event.target.closest('a, button')) return;
+          closeProfile();
+        }}
+      >
         <div className="team-profile-header">
           <img src={`${import.meta.env.BASE_URL}Logo.svg`} alt="OpusByte" width="42" height="42" />
           <span className="team-eyebrow">{member.label || member.role}</span>
@@ -56,6 +66,8 @@ function TeamCard({ member }) {
 }
 
 export default function TeamSection({ members = [], teamState }) {
+  const [pinnedId, setPinnedId] = useState(null);
+
   return (
     <section className="team-two" id="team">
       <div className="container">
@@ -63,7 +75,7 @@ export default function TeamSection({ members = [], teamState }) {
           <h2>The <span className="text-glow-accent">Engineering Minds</span> at OpusByte</h2>
           <p className="sec-subtitle">A Team of Experienced Professionals who understand your business, solve complex challenges, and build technology that grows with you.</p>
         </div>
-        {members.length ? <div className="team-grid">{members.map(member => <TeamCard key={member.id} member={member} />)}</div> : <ContentMessage loading={teamState.loading} error={teamState.error} label="team members" />}
+        {members.length ? <div className="team-grid">{members.map(member => <TeamCard key={member.id} member={member} pinnedId={pinnedId} setPinnedId={setPinnedId} />)}</div> : <ContentMessage loading={teamState.loading} error={teamState.error} label="team members" />}
       </div>
     </section>
   );
