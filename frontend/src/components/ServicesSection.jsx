@@ -96,8 +96,10 @@ function ServicesCarousel({ services, onSelect }) {
     const row = viewport.current;
     const card = row?.querySelectorAll('.service-flow-card')[index];
     if (!row || !card) return;
+    const rowStyle = window.getComputedStyle(row);
+    const insetStart = Number.parseFloat(rowStyle.paddingLeft) || 0;
     row.scrollTo({
-      left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2,
+      left: card.offsetLeft + insetStart - (row.clientWidth - card.offsetWidth) / 2,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     });
   };
