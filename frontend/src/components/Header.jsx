@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { contactEmail } from '../contact';
 import './Header.css';
@@ -73,7 +73,7 @@ function useSectionNavigation(header) {
       timer = setTimeout(finish, 140);
     };
 
-    // Hold the selected pill while a smooth jump passes intermediate sections.
+    // Keep the selected section active while a smooth jump passes intermediate sections.
     const moveTo = (section, instant = false) => {
       const styles = getComputedStyle(bar);
       const offset = parseFloat(styles.getPropertyValue('--nav-compact-top'))
@@ -137,42 +137,9 @@ function useSectionNavigation(header) {
 export default function Header() {
   const header = useRef(null);
   const toggle = useRef(null);
-  const menu = useRef(null);
-  const pillMotion = useRef(null);
-  const previousPillX = useRef(null);
   const [open, setOpen] = useState(false);
   const active = useSectionNavigation(header);
   const currentLink = !open && active === 'process' ? 'team' : active;
-
-  useLayoutEffect(() => {
-    const nav = menu.current;
-    const pill = nav.querySelector('.nav-pill');
-    const current = nav.querySelector('[aria-current]');
-    const placePill = () => {
-      if (!current || !current.offsetWidth || toggle.current.offsetWidth) return;
-      const x = current.offsetLeft;
-      nav.style.setProperty('--pill-x', x + 'px');
-      nav.style.setProperty('--pill-width', current.offsetWidth + 'px');
-      if (previousPillX.current !== null && previousPillX.current !== x && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        pillMotion.current?.cancel();
-        pillMotion.current = pill.animate([
-          { scale: '1 1', offset: 0 },
-          { scale: '1.2 1', offset: 0.28 },
-          { scale: '.91 1', offset: 0.68 },
-          { scale: '1 1', offset: 1 }
-        ], { duration: 560, easing: 'cubic-bezier(.2,.75,.25,1)' });
-      }
-      previousPillX.current = x;
-    };
-    placePill();
-    const observer = new ResizeObserver(placePill);
-    observer.observe(nav);
-    nav.querySelectorAll('.nav-link').forEach(link => observer.observe(link));
-    return () => {
-      observer.disconnect();
-      pillMotion.current?.cancel();
-    };
-  }, [currentLink]);
 
   useEffect(() => {
     if (!open) return;
@@ -231,8 +198,7 @@ export default function Header() {
         >
           <span /><span />
         </button>
-        <nav className="primary-nav" id="primary-nav" aria-label="Main" ref={menu}>
-          <span className="nav-pill" aria-hidden="true" />
+        <nav className="primary-nav" id="primary-nav" aria-label="Main">
           {links.map(([id, label], index) => (
             <a
               key={id}
