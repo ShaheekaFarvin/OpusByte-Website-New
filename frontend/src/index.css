@@ -3783,6 +3783,10 @@ footer[id] {
     margin-top: 0;
   }
 
+  .services-controls button {
+    display: none;
+  }
+
   .services-live-index { display: inline-block; }
   .services-progress { order: 3; }
 

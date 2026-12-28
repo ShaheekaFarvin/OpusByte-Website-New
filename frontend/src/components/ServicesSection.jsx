@@ -118,7 +118,10 @@ function ServicesCarousel({ services, onSelect }) {
   };
   const stopDrag = e => {
     const dx = drag.current ? e.clientX - drag.current.x : 0;
-    if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 45) {
+      pauseAutoplayBriefly();
+      step(dx < 0 ? 1 : -1);
+    }
     drag.current = null;
     viewport.current?.classList.remove('is-dragging');
   };
