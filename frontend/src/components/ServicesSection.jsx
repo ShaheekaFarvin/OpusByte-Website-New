@@ -70,7 +70,7 @@ function ServicesCarousel({ services, onSelect }) {
     if (services.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => {
       if (!hovered.current && !scrollPaused.current) setActive(current => (current + 1) % services.length);
-    }, 3000);
+    }, 6000);
     return () => window.clearInterval(timer);
   }, [services.length]);
 
