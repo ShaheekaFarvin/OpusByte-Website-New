@@ -18,6 +18,13 @@ export default function Footer({ services = [], serviceState }) {
   useEffect(() => {
     if (inquiryTopics.length && !inquiryTopics.includes(selectedTopic)) setSelectedTopic(inquiryTopics[0]);
   }, [inquiryTopics.join('|'), selectedTopic]);
+
+  useEffect(() => {
+    if (submissionState !== 'success') return undefined;
+    const timeoutId = window.setTimeout(() => setSubmissionState('idle'), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [submissionState]);
+
   const activeTopic = inquiryTopics.includes(selectedTopic) ? selectedTopic : inquiryTopics[0] || 'General inquiry';
 
   const handleSubmit = async (event) => {
@@ -112,11 +119,21 @@ export default function Footer({ services = [], serviceState }) {
               />
             </label>
             <div className="quote-actions">
-              <button type="submit" className="thm-btn quote-submit-btn" aria-describedby="proposal-note" disabled={submissionState === 'sending'}>
-                {submissionState === 'sending' ? 'Sending…' : 'Get a proposal'} <ArrowUpRight size={19} aria-hidden="true" />
-              </button>
+              {submissionState === 'success' ? (
+                <div className="quote-success-card" role="status" aria-live="polite">
+                  <span className="quote-success-mark" aria-hidden="true"><Check size={23} strokeWidth={2.8} /></span>
+                  <span className="quote-success-copy">
+                    <strong>Proposal sent</strong>
+                    <span>Your message is on its way. We’ll be in touch soon.</span>
+                  </span>
+                  <span className="quote-success-spark" aria-hidden="true">✦</span>
+                </div>
+              ) : (
+                <button type="submit" className="thm-btn quote-submit-btn" aria-describedby="proposal-note" disabled={submissionState === 'sending'}>
+                  {submissionState === 'sending' ? 'Sending…' : 'Get a proposal'} <ArrowUpRight size={19} aria-hidden="true" />
+                </button>
+              )}
               <p id="proposal-note" role="status" aria-live="polite">
-                {submissionState === 'success' && 'Thanks! Your proposal request has been sent.'}
                 {submissionState === 'error' && 'We could not send your request. Please try again shortly.'}
                 {submissionState === 'missing-key' && 'The contact form is not configured yet. Please email us directly.'}
                 {(submissionState === 'idle' || submissionState === 'sending') && 'We’ll reply to the email address you provide.'}
