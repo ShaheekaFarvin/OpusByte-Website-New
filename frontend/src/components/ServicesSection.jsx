@@ -71,8 +71,14 @@ function ServicesCarousel({ services, onSelect }) {
 
   const step = direction => {
     if (!services.length) return;
-    const next = Math.max(0, Math.min(services.length - 1, active + direction));
+    const next = (active + direction + services.length) % services.length;
     setActive(next);
+  };
+  const relativeOffset = index => {
+    const count = services.length;
+    if (!count) return 0;
+    const half = Math.floor(count / 2);
+    return ((index - active + half) % count + count) % count - half;
   };
   const goTo = index => {
     if (index === active) onSelect(services[index]);
@@ -113,7 +119,7 @@ function ServicesCarousel({ services, onSelect }) {
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag} onPointerLeave={stopDrag}>
         <div className="services-marquee-group">
           {services.map((item, index) => (
-            <ServiceFlowCard key={item.id} item={item} onSelect={() => goTo(index)} active={index === active} distance={Math.abs(index - active)} offset={Math.max(-5, Math.min(5, index - active))} />
+            <ServiceFlowCard key={item.id} item={item} onSelect={() => goTo(index)} active={index === active} distance={Math.abs(relativeOffset(index))} offset={relativeOffset(index)} />
           ))}
         </div>
       </div>
