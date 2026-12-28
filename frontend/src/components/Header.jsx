@@ -138,23 +138,40 @@ export default function Header() {
   const header = useRef(null);
   const toggle = useRef(null);
   const menu = useRef(null);
+  const pillMotion = useRef(null);
+  const previousPillX = useRef(null);
   const [open, setOpen] = useState(false);
   const active = useSectionNavigation(header);
   const currentLink = !open && active === 'process' ? 'team' : active;
 
   useLayoutEffect(() => {
     const nav = menu.current;
+    const pill = nav.querySelector('.nav-pill');
     const current = nav.querySelector('[aria-current]');
     const placePill = () => {
       if (!current || !current.offsetWidth || toggle.current.offsetWidth) return;
-      nav.style.setProperty('--pill-x', current.offsetLeft + 'px');
+      const x = current.offsetLeft;
+      nav.style.setProperty('--pill-x', x + 'px');
       nav.style.setProperty('--pill-width', current.offsetWidth + 'px');
+      if (previousPillX.current !== null && previousPillX.current !== x && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pillMotion.current?.cancel();
+        pillMotion.current = pill.animate([
+          { scale: '1 1', offset: 0 },
+          { scale: '1.2 1', offset: 0.28 },
+          { scale: '.91 1', offset: 0.68 },
+          { scale: '1 1', offset: 1 }
+        ], { duration: 560, easing: 'cubic-bezier(.2,.75,.25,1)' });
+      }
+      previousPillX.current = x;
     };
     placePill();
     const observer = new ResizeObserver(placePill);
     observer.observe(nav);
     nav.querySelectorAll('.nav-link').forEach(link => observer.observe(link));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      pillMotion.current?.cancel();
+    };
   }, [currentLink]);
 
   useEffect(() => {
