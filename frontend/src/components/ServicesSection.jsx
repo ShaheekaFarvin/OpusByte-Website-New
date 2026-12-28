@@ -60,10 +60,10 @@ function ServicesCarousel({ services, onSelect }) {
   const wheel = useRef({ delta: 0, locked: false, timer: null });
   const scrollPaused = useRef(false);
   const scrollResume = useRef(null);
-  const [active, setActive] = useState(Math.min(3, Math.max(0, services.length - 1)));
+  const [active, setActive] = useState(Math.min(window.matchMedia('(max-width: 768px)').matches ? 0 : 3, Math.max(0, services.length - 1)));
 
   useEffect(() => {
-    const initial = Math.min(3, Math.max(0, services.length - 1));
+    const initial = Math.min(window.matchMedia('(max-width: 768px)').matches ? 0 : 3, Math.max(0, services.length - 1));
     setActive(initial);
   }, [services.length]);
 
@@ -216,7 +216,9 @@ function ServicesCarousel({ services, onSelect }) {
         aria-valuetext={`Service ${active + 1} of ${services.length}`}
         style={{ '--service-progress': `${services.length > 1 ? active / (services.length - 1) * 100 : 0}%` }}
         onChange={e => {
-          setActive(Number(e.target.value));
+          const next = Number(e.target.value);
+          if (window.matchMedia('(max-width: 768px)').matches) scrollToService(next);
+          else setActive(next);
           pauseAutoplayBriefly();
         }}
       />
