@@ -22,15 +22,6 @@ export default function Footer({ services = [], serviceState }) {
     if (inquiryTopics.length && !inquiryTopics.includes(selectedTopic)) setSelectedTopic(inquiryTopics[0]);
   }, [inquiryTopics.join('|'), selectedTopic]);
 
-  useEffect(() => {
-    if (submissionState !== 'success') return undefined;
-    const timeoutId = window.setTimeout(() => {
-      setNotice(null);
-      setSubmissionState('idle');
-    }, 3000);
-    return () => window.clearTimeout(timeoutId);
-  }, [submissionState]);
-
   const activeTopic = inquiryTopics.includes(selectedTopic) ? selectedTopic : inquiryTopics[0] || 'General inquiry';
 
   const handleSubmit = async (event) => {
