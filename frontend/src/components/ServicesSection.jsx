@@ -24,12 +24,19 @@ function ServiceHeading({ item, mobile = false }) {
   );
 }
 
-function ServiceFlowCard({ item, onSelect, duplicate }) {
+function ServiceFlowCard({ item, onSelect, active, distance, offset }) {
+  const copy = {
+    mobile: 'Native iOS and Android apps built for reliable performance and everyday retention.',
+    website: 'Fast, responsive web platforms engineered to convert across desktop and mobile.',
+    cloud: 'Resilient cloud migration and infrastructure built for secure remote scale.'
+  };
+  const art = `${item.artwork || ''} ${item.title || ''}`.toLowerCase();
+  const summary = /mobile|ios|android/.test(art) ? copy.mobile : /web|website/.test(art) ? copy.website : /cloud/.test(art) ? copy.cloud : item.description;
   return (
     <div
-      className="service-flow-card service-glass"
+      className={`service-flow-card service-glass service-card-offset-${offset} ${active ? 'is-active' : ''} ${distance > 1 ? 'is-outer' : ''} ${distance > 2 ? 'is-hidden' : ''}`}
       role="button"
-      tabIndex={duplicate ? -1 : 0}
+      tabIndex={distance > 2 ? -1 : 0}
       onClick={() => onSelect(item)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -42,10 +49,7 @@ function ServiceFlowCard({ item, onSelect, duplicate }) {
         <ServiceHeading item={item} />
       </div>
 
-      <p>
-        <strong className="service-tagline">{item.subtitle}</strong>
-        {item.description}
-      </p>
+      <p>{summary}</p>
 
       <span className="service-card-link">
         <span>View Details</span>
@@ -58,90 +62,29 @@ function ServiceFlowCard({ item, onSelect, duplicate }) {
 function ServicesCarousel({ services, onSelect }) {
   const viewport = useRef(null);
   const drag = useRef(null);
-  const hovered = useRef(false);
+  const [active, setActive] = useState(Math.min(3, Math.max(0, services.length - 1)));
 
   useEffect(() => {
-    const row = viewport.current;
-    const group = row.firstElementChild;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let width = 0;
-    let frame;
-    let last = 0;
-    let fraction = 0;
-    let settle;
-
-    // Keep a spare copy on either side for uninterrupted scrolling in both directions.
-    const resize = new ResizeObserver(() => {
-      const next = group.offsetWidth;
-      if (next && next !== width) {
-        row.scrollLeft = width ? row.scrollLeft * next / width : next;
-        width = next;
-      }
-    });
-    resize.observe(group);
-
-    const recenter = () => {
-      if (!width || drag.current) return;
-      if (row.scrollLeft < width * 0.5) row.scrollLeft += width;
-      else if (row.scrollLeft > width * 1.5) row.scrollLeft -= width;
-    };
-    const onScroll = () => {
-      if (hovered.current || reduced.matches) {
-        clearTimeout(settle);
-        settle = setTimeout(recenter, 180);
-      }
-    };
-    const tick = now => {
-      const elapsed = Math.min(50, now - last);
-      last = now;
-      if (width && !hovered.current) {
-        fraction += elapsed * width / 42000;
-        if (fraction >= 1) {
-          row.scrollLeft += Math.floor(fraction);
-          fraction %= 1;
-          recenter();
-        }
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    let visible = false;
-    const sync = () => {
-      cancelAnimationFrame(frame);
-      if (visible && !reduced.matches) frame = requestAnimationFrame(tick);
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(row);
-    reduced.addEventListener('change', sync);
-    row.addEventListener('scroll', onScroll);
-    return () => {
-      observer.disconnect();
-      resize.disconnect();
-      clearTimeout(settle);
-      cancelAnimationFrame(frame);
-      reduced.removeEventListener('change', sync);
-      row.removeEventListener('scroll', onScroll);
-    };
-  }, []);
+    const initial = Math.min(3, Math.max(0, services.length - 1));
+    setActive(initial);
+  }, [services.length]);
 
   const step = direction => {
-    const row = viewport.current;
     if (!services.length) return;
-    const stride = row.firstElementChild.offsetWidth / services.length;
-    row.scrollBy({
-      left: direction * stride,
-      behavior: hovered.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'
-    });
+    const next = Math.max(0, Math.min(services.length - 1, active + direction));
+    setActive(next);
+  };
+  const goTo = index => {
+    if (index === active) onSelect(services[index]);
+    else setActive(index);
   };
 
   const startDrag = e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag.current = { x: e.clientX };
   };
   const moveDrag = e => {
-    if (!drag.current || !(e.buttons & 1)) return;
+    if (!drag.current || (e.pointerType === 'mouse' && !(e.buttons & 1))) return;
     const dx = e.clientX - drag.current.x;
     const row = e.currentTarget;
     if (!row.hasPointerCapture(e.pointerId)) {
@@ -149,17 +92,17 @@ function ServicesCarousel({ services, onSelect }) {
       row.setPointerCapture(e.pointerId);
       row.classList.add('is-dragging');
     }
-    row.scrollLeft = drag.current.left - dx;
+    if (Math.abs(dx) > 12) row.classList.add('is-dragging');
   };
-  const stopDrag = () => {
+  const stopDrag = e => {
+    const dx = drag.current ? e.clientX - drag.current.x : 0;
+    if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
     drag.current = null;
-    viewport.current.classList.remove('is-dragging');
+    viewport.current?.classList.remove('is-dragging');
   };
 
   return (
     <div className="services-marquee-wrapper" role="region" aria-label="Browse services"
-      onPointerEnter={e => { if (e.pointerType === 'mouse') hovered.current = true; }}
-      onPointerLeave={e => { if (e.pointerType === 'mouse') hovered.current = false; }}
       onKeyDown={e => {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
@@ -168,18 +111,18 @@ function ServicesCarousel({ services, onSelect }) {
       <div className="services-marquee-row" ref={viewport}
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag} onPointerLeave={stopDrag}>
-        {[-1, 0, 1].map(copy => (
-          <div className="services-marquee-group" key={copy} aria-hidden={copy !== 0}>
-            {services.map(item => (
-              <ServiceFlowCard key={item.id} item={item} onSelect={onSelect} duplicate={copy !== 0} />
-            ))}
-          </div>
-        ))}
+        <div className="services-marquee-group">
+          {services.map((item, index) => (
+            <ServiceFlowCard key={item.id} item={item} onSelect={() => goTo(index)} active={index === active} distance={Math.abs(index - active)} offset={Math.max(-5, Math.min(5, index - active))} />
+          ))}
+        </div>
       </div>
       <div className="services-controls">
-        <button type="button" aria-label="Previous service" onClick={() => step(-1)}><ArrowLeft size={20} /></button>
-        <button type="button" aria-label="Next service" onClick={() => step(1)}><ArrowRight size={20} /></button>
+        <span className="services-live-index">{String(active + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+        <button type="button" aria-label="Previous service" onClick={() => step(-1)}><ArrowLeft size={18} /></button>
+        <button type="button" aria-label="Next service" onClick={() => step(1)}><ArrowRight size={18} /></button>
       </div>
+      <div className="services-progress" aria-hidden="true"><span style={{ width: `${100 / Math.max(1, services.length)}%`, transform: `translateX(${active * 100}%)` }} /></div>
     </div>
   );
 }
@@ -202,7 +145,7 @@ export default function ServicesSection({ services = [], serviceState, onSelectD
   return (
     <section className="service-three" id="services">
       <div className="container">
-        <div className="sec-title text-center">
+        <div className="sec-title services-editorial-header">
           <h2>
             Comprehensive <span className="text-glow-accent">Technology</span> Services
           </h2>
