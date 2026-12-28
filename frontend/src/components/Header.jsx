@@ -13,6 +13,26 @@ const links = [
   ['process', 'Methodology']
 ];
 
+const pathForSection = id => ({
+  hero: '/home',
+  portfolio: '/our-works',
+  team: '/meet-the-team',
+  testimonials: '/our-clients',
+  process: '/methodology',
+  footer: '/contact'
+}[id] || `/${id}`);
+const sectionForPath = pathname => {
+  const slug = pathname.split('/').filter(Boolean).at(-1);
+  return ({
+    home: 'hero',
+    'our-works': 'portfolio',
+    'meet-the-team': 'team',
+    'our-clients': 'testimonials',
+    methodology: 'process',
+    contact: 'footer'
+  }[slug] || slug || 'hero');
+};
+
 function useSectionNavigation(header) {
   const [active, setActive] = useState('hero');
 
@@ -91,19 +111,24 @@ function useSectionNavigation(header) {
       onScroll();
     };
 
-    const followHash = () => {
-      const section = sections.find(item => '#' + item.id === window.location.hash);
+    const followPath = () => {
+      const legacyId = window.location.hash.slice(1);
+      const routeId = legacyId || sectionForPath(window.location.pathname);
+      const section = sections.find(item => item.id === routeId);
+      if (legacyId && section) history.replaceState(null, '', pathForSection(section.id));
       if (section) moveTo(section, true);
       else finish();
     };
     const navigate = event => {
-      const link = event.target.closest('a[href^="#"]');
+      const link = event.target.closest('a[href^="/"]');
       if (!link || event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      const section = sections.find(item => '#' + item.id === link.hash);
+      const target = new URL(link.href, window.location.href);
+      if (target.origin !== window.location.origin) return;
+      const section = sections.find(item => item.id === sectionForPath(target.pathname));
       if (!section) return;
       event.preventDefault();
-      if (window.location.hash !== link.hash) history.pushState(null, '', link.hash);
+      if (window.location.pathname !== target.pathname) history.pushState(null, '', target.pathname);
       moveTo(section);
       if (event.detail === 0) {
         const hadTabIndex = section.hasAttribute('tabindex');
@@ -115,11 +140,11 @@ function useSectionNavigation(header) {
 
     observe();
     onScroll();
-    const frame = requestAnimationFrame(followHash);
+    const frame = requestAnimationFrame(followPath);
     bar.addEventListener('click', navigate);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', observe);
-    window.addEventListener('hashchange', followHash);
+    window.addEventListener('popstate', followPath);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
@@ -127,7 +152,7 @@ function useSectionNavigation(header) {
       bar.removeEventListener('click', navigate);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', observe);
-      window.removeEventListener('hashchange', followHash);
+      window.removeEventListener('popstate', followPath);
     };
   }, [header]);
 
@@ -168,7 +193,7 @@ export default function Header() {
 
   const closeMenu = () => setOpen(false);
   const contactButton = (
-    <a className="nav-cta" href="#footer" onClick={closeMenu}>
+    <a className="nav-cta" href={pathForSection('footer')} onClick={closeMenu}>
       Get in Touch
       <span><ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" /></span>
     </a>
@@ -178,7 +203,7 @@ export default function Header() {
     <header className={`main-header${open ? ' menu-open' : ''}`} ref={header}>
       <div className="nav-overlay" aria-hidden="true" onClick={closeMenu} />
       <div className="nav-bar">
-        <a className="nav-brand" href="#hero" onClick={closeMenu} aria-label="OpusByte home">
+        <a className="nav-brand" href={pathForSection('hero')} onClick={closeMenu} aria-label="OpusByte home">
           <span className="nav-mark">
             <img src={`${import.meta.env.BASE_URL}Logo.svg`} alt="" width="32" height="32" />
           </span>
@@ -203,7 +228,7 @@ export default function Header() {
             <a
               key={id}
               className={`nav-link${id === 'process' ? ' nav-mobile-only' : ''}`}
-              href={`#${id}`}
+              href={pathForSection(id)}
               aria-current={currentLink === id ? 'location' : undefined}
               style={{ '--order': index }}
               onClick={closeMenu}
