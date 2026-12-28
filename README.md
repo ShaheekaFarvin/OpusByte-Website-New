@@ -45,6 +45,22 @@ ADMIN_PASSWORD=a-unique-password-at-least-12-characters
 
 Keep the Cloudinary API secret and MongoDB connection string only in `.env` or your hosting provider’s secret settings. Do not add them to frontend variables or commit `.env`.
 
+### Contact form with Web3Forms
+
+The proposal form in the website footer sends submissions to Web3Forms and displays a success or error message on the page.
+
+1. Create an access key at [web3forms.com](https://web3forms.com/) using the email address where you want to receive inquiries, then complete any email verification Web3Forms requests.
+2. Add the key to the root `.env` file:
+
+   ```dotenv
+   VITE_WEB3FORMS_ACCESS_KEY=your-web3forms-access-key
+   ```
+
+3. Restart the frontend dev server after editing `.env`. For production, add the same variable to the frontend hosting provider’s build environment and rebuild/redeploy the site.
+4. Submit a test inquiry and confirm that it arrives at the email address linked to your Web3Forms key. The sender's email is included as the reply-to address.
+
+The `VITE_` prefix means the access key is included in the public frontend bundle. Web3Forms access keys are intended for client-side use; do not put private server credentials in this variable.
+
 ### 3. Create the admin account
 
 Run this once for a new database, or when you intentionally want to reset the admin password to the value in `.env`:

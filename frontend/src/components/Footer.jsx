@@ -13,31 +13,48 @@ import {
 export default function Footer({ services = [], serviceState }) {
   const inquiryTopics = services.map(service => service.title);
   const [selectedTopic, setSelectedTopic] = useState('');
+  const [submissionState, setSubmissionState] = useState('idle');
 
   useEffect(() => {
     if (inquiryTopics.length && !inquiryTopics.includes(selectedTopic)) setSelectedTopic(inquiryTopics[0]);
   }, [inquiryTopics.join('|'), selectedTopic]);
   const activeTopic = inquiryTopics.includes(selectedTopic) ? selectedTopic : inquiryTopics[0] || 'General inquiry';
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const subject = 'Proposal request: ' + activeTopic;
-    const body = [
-      'Name: ' + data.get('fullName').trim(),
-      'Email: ' + data.get('email').trim(),
-      'Project focus: ' + activeTopic,
-      '',
-      data.get('message').trim()
-    ].join('\r\n');
+    const form = event.currentTarget;
+    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      setSubmissionState('missing-key');
+      return;
+    }
 
-    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSubmissionState('sending');
+    const payload = Object.fromEntries(new FormData(form));
+    payload.access_key = accessKey;
+    payload.subject = `Proposal request: ${activeTopic}`;
+    payload.from_name = 'OpusByte Website';
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Submission failed');
+      form.reset();
+      setSubmissionState('success');
+    } catch {
+      setSubmissionState('error');
+    }
   };
 
   return (
     <footer className="footer-three" id="footer">
       <div className="container">
         <form className="footer-quote-box" onSubmit={handleSubmit} aria-labelledby="proposal-title">
+          <input type="checkbox" name="botcheck" style={{ display: 'none' }} tabIndex="-1" autoComplete="off" aria-hidden="true" />
           <div className="quote-box-text">
             <h2 id="proposal-title">Let&apos;s build something <span>extraordinary.</span></h2>
             <p>Tell us what you have in mind so we can tailor a proposal to your goals.</p>
@@ -95,10 +112,15 @@ export default function Footer({ services = [], serviceState }) {
               />
             </label>
             <div className="quote-actions">
-              <button type="submit" className="thm-btn quote-submit-btn" aria-describedby="proposal-note">
-                Get a proposal <ArrowUpRight size={19} aria-hidden="true" />
+              <button type="submit" className="thm-btn quote-submit-btn" aria-describedby="proposal-note" disabled={submissionState === 'sending'}>
+                {submissionState === 'sending' ? 'Sending…' : 'Get a proposal'} <ArrowUpRight size={19} aria-hidden="true" />
               </button>
-              <p id="proposal-note">Review and send your request in your email app.</p>
+              <p id="proposal-note" role="status" aria-live="polite">
+                {submissionState === 'success' && 'Thanks! Your proposal request has been sent.'}
+                {submissionState === 'error' && 'We could not send your request. Please try again shortly.'}
+                {submissionState === 'missing-key' && 'The contact form is not configured yet. Please email us directly.'}
+                {(submissionState === 'idle' || submissionState === 'sending') && 'We’ll reply to the email address you provide.'}
+              </p>
             </div>
           </div>
         </form>
