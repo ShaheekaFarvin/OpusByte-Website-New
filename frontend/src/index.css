@@ -2577,9 +2577,9 @@ textarea {
   align-items: center;
   gap: 6px;
   padding: 7px 13px;
-  border-radius: 99px;
-  background: rgba(var(--thm-accent-rgb), 0.2);
-  color: #394414;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #171a0d 0%, #343b17 55%, #4a5420 100%);
+  color: #fff;
   font: 600 13px/1.4 var(--thm-font-body);
 }
 
@@ -3275,18 +3275,16 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: rgba(var(--thm-accent-rgb), 0.14);
-  border: 1px solid rgba(var(--thm-accent-rgb), 0.35);
-  color: var(--thm-accent);
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #171a0d 0%, #343b17 55%, #4a5420 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
   font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.8px;
 }
-
-[data-theme="light"] .detail-modal-badge,
 [data-theme="light"] .detail-modal-icon-chip {
   color: #7c8526;
 }
