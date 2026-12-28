@@ -885,7 +885,7 @@ textarea {
 .services-marquee-row {
   display: block;
   position: relative;
-  height: 510px;
+  height: 470px;
   overflow: hidden;
   user-select: none;
   touch-action: pan-y;
@@ -915,9 +915,9 @@ textarea {
 }
 
 .services-live-index { margin-right: 8px; color: #6b6e66; font: 500 12px/1 var(--thm-font-body); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
-.services-editorial-header { text-align: left; margin-bottom: 34px; }
+.services-editorial-header { text-align: center; margin-bottom: 34px; }
 .services-editorial-header h2 { letter-spacing: -.035em; }
-.services-editorial-header .sec-subtitle { margin-left: 0; margin-right: 0; max-width: 650px; }
+.services-editorial-header .sec-subtitle { margin-left: auto; margin-right: auto; max-width: 650px; }
 
 .services-controls button {
   display: grid;
@@ -965,8 +965,8 @@ textarea {
 [data-theme="dark"] .service-card-index { color: var(--thm-muted-color); }
 
 .service-flow-card {
-  width: clamp(340px, 32vw, 468px);
-  height: 468px;
+  width: clamp(320px, 29vw, 420px);
+  height: 430px;
   position: absolute;
   left: 50%;
   top: 20px;
@@ -1070,8 +1070,20 @@ textarea {
   }
 }
 
-.services-progress { width: 160px; height: 2px; margin: 0 auto; background: #e2e4de; overflow: hidden; }
-.services-progress span { display: block; height: 100%; background: #56652a; transition: transform .35s ease, width .35s ease; }
+.services-progress {
+  appearance: none;
+  display: block;
+  width: 160px;
+  height: 12px;
+  margin: -5px auto;
+  padding: 5px 0;
+  border: 0;
+  cursor: ew-resize;
+  background: linear-gradient(to right, #56652a 0 var(--service-progress), #e2e4de var(--service-progress) 100%) center / 100% 2px no-repeat;
+}
+.services-progress::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #56652a; border: 2px solid #f9f9f7; box-shadow: 0 0 0 1px #56652a; }
+.services-progress::-moz-range-thumb { width: 7px; height: 7px; border-radius: 50%; background: #56652a; border: 2px solid #f9f9f7; box-shadow: 0 0 0 1px #56652a; }
+.services-progress:focus-visible { outline: 2px solid #56652a; outline-offset: 4px; }
 [data-theme="light"] .service-three { background: #f9f9f7; }
 [data-theme="light"] .service-flow-card.is-active { background: #fff; box-shadow: 0 0 0 1px rgba(18,19,17,.05), 0 8px 18px -6px rgba(18,19,17,.06), 0 28px 56px -16px rgba(18,19,17,.12); }
 .service-flow-card:not(.is-active) .service-photo img { filter: saturate(.25); }

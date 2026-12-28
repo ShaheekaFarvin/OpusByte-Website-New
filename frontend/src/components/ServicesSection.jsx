@@ -55,6 +55,10 @@ function ServiceFlowCard({ item, onSelect, active, distance, offset }) {
 function ServicesCarousel({ services, onSelect }) {
   const viewport = useRef(null);
   const drag = useRef(null);
+  const hovered = useRef(false);
+  const wheel = useRef({ delta: 0, locked: false, timer: null });
+  const scrollPaused = useRef(false);
+  const scrollResume = useRef(null);
   const [active, setActive] = useState(Math.min(3, Math.max(0, services.length - 1)));
 
   useEffect(() => {
@@ -65,10 +69,21 @@ function ServicesCarousel({ services, onSelect }) {
   useEffect(() => {
     if (services.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => {
-      setActive(current => (current + 1) % services.length);
+      if (!hovered.current && !scrollPaused.current) setActive(current => (current + 1) % services.length);
     }, 3000);
     return () => window.clearInterval(timer);
   }, [services.length]);
+
+  useEffect(() => () => {
+    window.clearTimeout(wheel.current.timer);
+    window.clearTimeout(scrollResume.current);
+  }, []);
+
+  const pauseAutoplayBriefly = () => {
+    scrollPaused.current = true;
+    window.clearTimeout(scrollResume.current);
+    scrollResume.current = window.setTimeout(() => { scrollPaused.current = false; }, 900);
+  };
 
   const step = direction => {
     if (!services.length) return;
@@ -116,8 +131,23 @@ function ServicesCarousel({ services, onSelect }) {
         step(e.key === 'ArrowLeft' ? -1 : 1);
       }}>
       <div className="services-marquee-row" ref={viewport}
+        onPointerEnter={() => { hovered.current = true; }}
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
-        onPointerCancel={stopDrag} onLostPointerCapture={stopDrag} onPointerLeave={stopDrag}>
+        onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}
+        onPointerLeave={e => { hovered.current = false; stopDrag(e); }}
+        onWheel={e => {
+          if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.deltaX === 0) return;
+          e.preventDefault();
+          pauseAutoplayBriefly();
+          if (wheel.current.locked) return;
+          wheel.current.delta += e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerWidth : 1);
+          if (Math.abs(wheel.current.delta) >= 55) {
+            step(wheel.current.delta > 0 ? 1 : -1);
+            wheel.current.delta = 0;
+            wheel.current.locked = true;
+            wheel.current.timer = window.setTimeout(() => { wheel.current.locked = false; }, 520);
+          }
+        }}>
         <div className="services-marquee-group">
           {services.map((item, index) => (
             <ServiceFlowCard key={item.id} item={item} onSelect={() => goTo(index)} active={index === active} distance={Math.abs(relativeOffset(index))} offset={relativeOffset(index)} />
@@ -129,7 +159,21 @@ function ServicesCarousel({ services, onSelect }) {
         <button type="button" aria-label="Previous service" onClick={() => step(-1)}><ArrowLeft size={18} /></button>
         <button type="button" aria-label="Next service" onClick={() => step(1)}><ArrowRight size={18} /></button>
       </div>
-      <div className="services-progress" aria-hidden="true"><span style={{ width: `${100 / Math.max(1, services.length)}%`, transform: `translateX(${active * 100}%)` }} /></div>
+      <input
+        className="services-progress"
+        type="range"
+        min="0"
+        max={Math.max(0, services.length - 1)}
+        step="1"
+        value={active}
+        aria-label="Scroll through services"
+        aria-valuetext={`Service ${active + 1} of ${services.length}`}
+        style={{ '--service-progress': `${services.length > 1 ? active / (services.length - 1) * 100 : 0}%` }}
+        onChange={e => {
+          setActive(Number(e.target.value));
+          pauseAutoplayBriefly();
+        }}
+      />
     </div>
   );
 }
