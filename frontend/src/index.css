@@ -1020,6 +1020,7 @@ textarea {
   font-size: 15px;
   color: #575a53;
   line-height: 1.55;
+  text-align: justify;
   margin: 14px var(--service-inset) 18px;
   flex-grow: 1;
   max-width: 38ch;
@@ -3318,6 +3319,7 @@ textarea {
   font-size: 15px;
   line-height: 1.7;
   color: var(--thm-body-font-color);
+  text-align: justify;
   margin-bottom: 20px;
 }
 
