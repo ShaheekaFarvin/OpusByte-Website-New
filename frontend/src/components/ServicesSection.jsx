@@ -131,7 +131,7 @@ function ServicesCarousel({ services, onSelect }) {
         step(e.key === 'ArrowLeft' ? -1 : 1);
       }}>
       <div className="services-marquee-row" ref={viewport}
-        onPointerEnter={() => { hovered.current = true; }}
+        onPointerEnter={e => { if (e.pointerType === 'mouse') hovered.current = true; }}
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}
         onPointerLeave={e => { hovered.current = false; stopDrag(e); }}
@@ -208,7 +208,7 @@ export default function ServicesSection({ services = [], serviceState, onSelectD
 
       {services.length ? <ServicesCarousel services={services} onSelect={handleSelect} /> : <ContentMessage loading={serviceState.loading} error={serviceState.error} label="services" />}
 
-      {/* Mobile (<= 768px): Interactive Accordion Dropdown List */}
+      {/* Mobile fallback service list */}
       {services.length > 0 && <div className="container services-mobile-stack">
         {services.map((item) => {
           const isOpen = openMobileId === item.id;

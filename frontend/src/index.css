@@ -3574,17 +3574,45 @@ footer[id] {
 }
 
 @media (max-width: 768px) {
-  .services-marquee-wrapper {
-    display: none !important;
+  .services-mobile-stack {
+    display: none;
   }
 
-  .services-mobile-stack {
-    display: flex;
-    flex-direction: column;
-    max-width: 580px;
-    gap: 16px;
-    position: relative;
-    z-index: 2;
+  .services-marquee-wrapper {
+    gap: 12px;
+    padding: 4px 0 0;
+  }
+
+  .services-marquee-row {
+    height: 460px;
+  }
+
+  .service-flow-card {
+    width: min(84vw, 350px);
+    height: 420px;
+    top: 18px;
+  }
+  .service-flow-card .service-photo { aspect-ratio: 1.8 / 1; }
+
+  .service-card-offset-1 { left: calc(50% + 70vw); transform: translateX(-50%) perspective(1000px) rotateY(-12deg) scale(.82); }
+  .service-card-offset--1 { left: calc(50% - 70vw); transform: translateX(-50%) perspective(1000px) rotateY(12deg) scale(.82); }
+  .service-card-offset-2 { left: calc(50% + 100vw); transform: translateX(-50%) perspective(1000px) rotateY(-18deg) scale(.7); }
+  .service-card-offset--2 { left: calc(50% - 100vw); transform: translateX(-50%) perspective(1000px) rotateY(18deg) scale(.7); }
+  .service-card-offset-0 { transform: translateX(-50%) translateZ(50px) scale(1); }
+  .service-flow-card.is-active:hover { transform: translateX(-50%) translateZ(50px) scale(1.01); }
+
+  .services-controls {
+    position: static;
+    order: 2;
+    justify-content: center;
+    margin-top: 0;
+  }
+
+  .services-live-index { display: inline-block; }
+  .services-progress { order: 3; }
+
+  .service-mobile-accordion-item {
+    width: 100%;
   }
 
   .service-mobile-accordion-item {
