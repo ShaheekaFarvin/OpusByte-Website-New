@@ -89,19 +89,7 @@ function ServicesCarousel({ services, onSelect }) {
   const step = direction => {
     if (!services.length) return;
     const next = (active + direction + services.length) % services.length;
-    if (window.matchMedia('(max-width: 768px)').matches) scrollToService(next);
-    else setActive(next);
-  };
-  const scrollToService = index => {
-    const row = viewport.current;
-    const card = row?.querySelectorAll('.service-flow-card')[index];
-    if (!row || !card) return;
-    const rowStyle = window.getComputedStyle(row);
-    const insetStart = Number.parseFloat(rowStyle.paddingLeft) || 0;
-    row.scrollTo({
-      left: card.offsetLeft + insetStart - (row.clientWidth - card.offsetWidth) / 2,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    });
+    setActive(next);
   };
   const relativeOffset = index => {
     const count = services.length;
@@ -111,10 +99,6 @@ function ServicesCarousel({ services, onSelect }) {
   };
   const goTo = index => {
     if (suppressClick.current) return;
-    if (window.matchMedia('(max-width: 768px)').matches && index !== active) {
-      scrollToService(index);
-      return;
-    }
     if (index === active) onSelect(services[index]);
     else setActive(index);
   };
@@ -127,7 +111,14 @@ function ServicesCarousel({ services, onSelect }) {
     if (!drag.current || (e.pointerType === 'mouse' && !(e.buttons & 1))) return;
     const dx = e.clientX - drag.current.x;
     if (drag.current.pointerType !== 'mouse') {
-      if (Math.abs(dx) > 12) suppressClick.current = true;
+      if (Math.abs(dx) > 12) {
+        suppressClick.current = true;
+        if (!drag.current.isDragging) {
+          drag.current.isDragging = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          e.currentTarget.classList.add('is-dragging');
+        }
+      }
       return;
     }
     const row = e.currentTarget;
@@ -141,7 +132,7 @@ function ServicesCarousel({ services, onSelect }) {
   const stopDrag = e => {
     const dx = drag.current ? e.clientX - drag.current.x : 0;
     const pointerType = drag.current?.pointerType;
-    if (pointerType === 'mouse' && Math.abs(dx) > 45) {
+    if (Math.abs(dx) > 45) {
       pauseAutoplayBriefly();
       step(dx < 0 ? 1 : -1);
     }
@@ -152,22 +143,6 @@ function ServicesCarousel({ services, onSelect }) {
     viewport.current?.classList.remove('is-dragging');
   };
 
-  const syncActiveFromScroll = e => {
-    const row = e.currentTarget;
-    const center = row.getBoundingClientRect().left + row.clientWidth / 2;
-    let nearestIndex = 0;
-    let nearestDistance = Infinity;
-    row.querySelectorAll('.service-flow-card').forEach((card, index) => {
-      const bounds = card.getBoundingClientRect();
-      const distance = Math.abs(bounds.left + bounds.width / 2 - center);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = index;
-      }
-    });
-    setActive(current => current === nearestIndex ? current : nearestIndex);
-  };
-
   return (
     <div className="services-marquee-wrapper" role="region" aria-label="Browse services"
       onKeyDown={e => {
@@ -176,7 +151,6 @@ function ServicesCarousel({ services, onSelect }) {
         step(e.key === 'ArrowLeft' ? -1 : 1);
       }}>
       <div className="services-marquee-row" ref={viewport}
-        onScroll={syncActiveFromScroll}
         onPointerEnter={e => { if (e.pointerType === 'mouse') hovered.current = true; }}
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}
@@ -217,8 +191,7 @@ function ServicesCarousel({ services, onSelect }) {
         style={{ '--service-progress': `${services.length > 1 ? active / (services.length - 1) * 100 : 0}%` }}
         onChange={e => {
           const next = Number(e.target.value);
-          if (window.matchMedia('(max-width: 768px)').matches) scrollToService(next);
-          else setActive(next);
+          setActive(next);
           pauseAutoplayBriefly();
         }}
       />
