@@ -183,7 +183,14 @@ In Render, choose **New > Static Site**, connect the same repository, and use:
 | Build Command | `npm ci --include=dev && npm run build:public` |
 | Publish Directory | `frontend/dist` |
 
-Set `VITE_API_URL` to the Web Service URL copied above, with no trailing slash. This value is embedded into the public site during its build. Redeploy the Static Site after changing it.
+Add these environment variables to the Static Site:
+
+| Key | Value |
+|---|---|
+| `VITE_API_URL` | The Web Service URL copied above, with no trailing slash |
+| `VITE_WEB3FORMS_ACCESS_KEY` | The access key created in Web3Forms for the inbox that should receive contact form submissions |
+
+Vite embeds both values into the public site during its build. After adding or changing either value, trigger a new Static Site deploy so the generated frontend bundle includes it. The Web3Forms key is intended for browser-side use and will be visible in the built frontend.
 
 If the Atlas database does not already contain the admin account, run `npm run create-admin --workspace backend` from your computer. The root `.env` must point to the same Atlas database and contain `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Skip this if that account already exists in the target database.
 

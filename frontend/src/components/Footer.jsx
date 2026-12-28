@@ -3,7 +3,9 @@ import { contactEmail } from '../contact';
 import { ContentMessage } from '../useCmsContent';
 import {
   ArrowUpRight,
+  AlertCircle,
   Check,
+  X,
   UserRound,
   MapPin,
   Phone,
@@ -14,6 +16,7 @@ export default function Footer({ services = [], serviceState }) {
   const inquiryTopics = services.map(service => service.title);
   const [selectedTopic, setSelectedTopic] = useState('');
   const [submissionState, setSubmissionState] = useState('idle');
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
     if (inquiryTopics.length && !inquiryTopics.includes(selectedTopic)) setSelectedTopic(inquiryTopics[0]);
@@ -21,7 +24,10 @@ export default function Footer({ services = [], serviceState }) {
 
   useEffect(() => {
     if (submissionState !== 'success') return undefined;
-    const timeoutId = window.setTimeout(() => setSubmissionState('idle'), 3000);
+    const timeoutId = window.setTimeout(() => {
+      setNotice(null);
+      setSubmissionState('idle');
+    }, 3000);
     return () => window.clearTimeout(timeoutId);
   }, [submissionState]);
 
@@ -33,27 +39,61 @@ export default function Footer({ services = [], serviceState }) {
     const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
     if (!accessKey) {
       setSubmissionState('missing-key');
+      setNotice({
+        type: 'error',
+        title: 'Form temporarily unavailable',
+        message: 'Please email us directly while we restore the contact form.'
+      });
       return;
     }
 
     setSubmissionState('sending');
+    setNotice(null);
     const payload = Object.fromEntries(new FormData(form));
     payload.access_key = accessKey;
     payload.subject = `Proposal request: ${activeTopic}`;
     payload.from_name = 'OpusByte Website';
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || 'Submission failed');
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        result = null;
+      }
+      if (!response.ok || !result?.success) {
+        const errorType = response.status === 429 ? 'rate-limit' : response.status === 401 || response.status === 403 ? 'configuration' : 'service';
+        throw Object.assign(new Error('Submission failed'), { errorType });
+      }
       form.reset();
       setSubmissionState('success');
-    } catch {
+      setNotice({
+        type: 'success',
+        title: 'Proposal sent',
+        message: 'Your message is on its way. We’ll be in touch soon.'
+      });
+    } catch (error) {
       setSubmissionState('error');
+      const noticeDetails = error.name === 'AbortError'
+        ? { title: 'Taking longer than expected', message: 'Please check your connection and try sending your proposal again.' }
+        : error.errorType === 'rate-limit'
+          ? { title: 'Please wait a moment', message: 'We received too many requests just now. Please try again shortly.' }
+          : error.errorType === 'configuration'
+            ? { title: 'Form temporarily unavailable', message: 'Please email us directly while we restore the contact form.' }
+            : error.errorType === 'service'
+              ? { title: 'We couldn’t send your proposal', message: 'Please try again in a moment. Your details are still here.' }
+              : { title: 'Connection issue', message: 'We couldn’t reach the form service. Check your connection and try again.' };
+      setNotice({ type: 'error', ...noticeDetails });
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 
@@ -119,25 +159,25 @@ export default function Footer({ services = [], serviceState }) {
               />
             </label>
             <div className="quote-actions">
-              {submissionState === 'success' ? (
-                <div className="quote-success-card" role="status" aria-live="polite">
-                  <span className="quote-success-mark" aria-hidden="true"><Check size={23} strokeWidth={2.8} /></span>
-                  <span className="quote-success-copy">
-                    <strong>Proposal sent</strong>
-                    <span>Your message is on its way. We’ll be in touch soon.</span>
+              <button type="submit" className="thm-btn quote-submit-btn" aria-describedby="proposal-note" disabled={submissionState === 'sending'}>
+                {submissionState === 'sending' ? 'Sending…' : 'Get a proposal'} <ArrowUpRight size={19} aria-hidden="true" />
+              </button>
+              {notice && (
+                <div className={`contact-notice contact-notice-${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'} aria-live={notice.type === 'error' ? 'assertive' : 'polite'}>
+                  <span className="contact-notice-icon" aria-hidden="true">
+                    {notice.type === 'success' ? <Check size={22} strokeWidth={2.8} /> : <AlertCircle size={22} />}
                   </span>
-                  <span className="quote-success-spark" aria-hidden="true">✦</span>
+                  <span className="contact-notice-copy">
+                    <strong>{notice.title}</strong>
+                    <span>{notice.message}</span>
+                  </span>
+                  <button type="button" className="contact-notice-close" aria-label="Dismiss message" onClick={() => {
+                    setNotice(null);
+                    if (submissionState !== 'sending') setSubmissionState('idle');
+                  }}><X size={18} /></button>
                 </div>
-              ) : (
-                <button type="submit" className="thm-btn quote-submit-btn" aria-describedby="proposal-note" disabled={submissionState === 'sending'}>
-                  {submissionState === 'sending' ? 'Sending…' : 'Get a proposal'} <ArrowUpRight size={19} aria-hidden="true" />
-                </button>
               )}
-              <p id="proposal-note" role="status" aria-live="polite">
-                {submissionState === 'error' && 'We could not send your request. Please try again shortly.'}
-                {submissionState === 'missing-key' && 'The contact form is not configured yet. Please email us directly.'}
-                {(submissionState === 'idle' || submissionState === 'sending') && 'We’ll reply to the email address you provide.'}
-              </p>
+              <p id="proposal-note">We’ll reply to the email address you provide.</p>
             </div>
           </div>
         </form>
