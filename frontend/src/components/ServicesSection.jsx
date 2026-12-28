@@ -62,6 +62,14 @@ function ServicesCarousel({ services, onSelect }) {
     setActive(initial);
   }, [services.length]);
 
+  useEffect(() => {
+    if (services.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => {
+      setActive(current => (current + 1) % services.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [services.length]);
+
   const step = direction => {
     if (!services.length) return;
     const next = (active + direction + services.length) % services.length;
