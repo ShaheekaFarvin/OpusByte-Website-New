@@ -10,8 +10,7 @@ const links = [
   ['portfolio', 'Our Works'],
   ['team', 'Meet the Team'],
   ['testimonials', 'Our Clients'],
-  ['process', 'Methodology'],
-  ['footer', 'Contact']
+  ['process', 'Methodology']
 ];
 
 function useSectionNavigation(header) {
@@ -19,7 +18,8 @@ function useSectionNavigation(header) {
 
   useEffect(() => {
     const bar = header.current;
-    const sections = links.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const sections = [...new Set([...links.map(([id]) => id), 'footer'])]
+      .map(id => document.getElementById(id)).filter(Boolean);
     let navigating = false;
     let lastScrollY = window.scrollY;
     let observer;
@@ -212,7 +212,7 @@ export default function Header() {
             </a>
           ))}
           {contactButton}
-          <div className="nav-contacts nav-mobile-only">
+          <div className="nav-contacts">
             <a href="tel:+94752958134" onClick={closeMenu}><Phone size={15} />+94 75 295 8134</a>
             <a href={`mailto:${contactEmail}`} onClick={closeMenu}><Mail size={15} />{contactEmail}</a>
           </div>
