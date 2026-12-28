@@ -209,7 +209,7 @@ export default function Header() {
           </span>
           <span>
             OpusByte
-            <span className="nav-tagline">Transform Ideas Into Impactful Digital Products</span>
+            <span className="nav-tagline">Your Technology Partner</span>
           </span>
         </a>
         <button

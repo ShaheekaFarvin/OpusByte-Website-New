@@ -44,6 +44,15 @@
     margin-left: clamp(10px, 1.1vw, 18px);
   }
 
+  .nav-brand .nav-tagline {
+    display: block;
+    margin-top: 4px;
+    color: #57634b;
+    font: 500 10px/1.2 var(--thm-font-body);
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
   .nav-bar::before {
     border-radius: 0;
     background: linear-gradient(110deg, rgb(255 255 255 / 97%), rgb(250 251 246 / 94%));
