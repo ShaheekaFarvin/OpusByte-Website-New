@@ -25,13 +25,6 @@ function ServiceHeading({ item, mobile = false }) {
 }
 
 function ServiceFlowCard({ item, onSelect, active, distance, offset }) {
-  const copy = {
-    mobile: 'Native iOS and Android apps built for reliable performance and everyday retention.',
-    website: 'Fast, responsive web platforms engineered to convert across desktop and mobile.',
-    cloud: 'Resilient cloud migration and infrastructure built for secure remote scale.'
-  };
-  const art = `${item.artwork || ''} ${item.title || ''}`.toLowerCase();
-  const summary = /mobile|ios|android/.test(art) ? copy.mobile : /web|website/.test(art) ? copy.website : /cloud/.test(art) ? copy.cloud : item.description;
   return (
     <div
       className={`service-flow-card service-glass service-card-offset-${offset} ${active ? 'is-active' : ''} ${distance > 1 ? 'is-outer' : ''} ${distance > 2 ? 'is-hidden' : ''}`}
@@ -49,7 +42,7 @@ function ServiceFlowCard({ item, onSelect, active, distance, offset }) {
         <ServiceHeading item={item} />
       </div>
 
-      <p>{summary}</p>
+      <p>{item.description}</p>
 
       <span className="service-card-link">
         <span>View Details</span>
