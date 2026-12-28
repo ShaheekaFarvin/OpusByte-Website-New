@@ -3767,6 +3767,8 @@ footer[id] {
     width: min(84vw, 350px);
     height: 420px;
     top: 18px;
+    transition: left .68s cubic-bezier(.22,.8,.2,1), transform .68s cubic-bezier(.22,.8,.2,1), opacity .48s ease, filter .45s ease, box-shadow .35s ease;
+    will-change: left, transform;
   }
   .service-flow-card .service-photo { aspect-ratio: 1.8 / 1; }
 

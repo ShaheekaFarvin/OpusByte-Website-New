@@ -55,6 +55,7 @@ function ServiceFlowCard({ item, onSelect, active, distance, offset }) {
 function ServicesCarousel({ services, onSelect }) {
   const viewport = useRef(null);
   const drag = useRef(null);
+  const touchStart = useRef(null);
   const suppressClick = useRef(false);
   const hovered = useRef(false);
   const wheel = useRef({ delta: 0, locked: false, timer: null });
@@ -104,23 +105,12 @@ function ServicesCarousel({ services, onSelect }) {
   };
 
   const startDrag = e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag.current = { x: e.clientX, pointerType: e.pointerType };
   };
   const moveDrag = e => {
-    if (!drag.current || (e.pointerType === 'mouse' && !(e.buttons & 1))) return;
+    if (!drag.current || e.pointerType !== 'mouse' || !(e.buttons & 1)) return;
     const dx = e.clientX - drag.current.x;
-    if (drag.current.pointerType !== 'mouse') {
-      if (Math.abs(dx) > 12) {
-        suppressClick.current = true;
-        if (!drag.current.isDragging) {
-          drag.current.isDragging = true;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          e.currentTarget.classList.add('is-dragging');
-        }
-      }
-      return;
-    }
     const row = e.currentTarget;
     if (!row.hasPointerCapture(e.pointerId)) {
       if (Math.abs(dx) < 6) return;
@@ -131,16 +121,29 @@ function ServicesCarousel({ services, onSelect }) {
   };
   const stopDrag = e => {
     const dx = drag.current ? e.clientX - drag.current.x : 0;
-    const pointerType = drag.current?.pointerType;
-    if (Math.abs(dx) > 45) {
+    if (drag.current && Math.abs(dx) > 45) {
       pauseAutoplayBriefly();
       step(dx < 0 ? 1 : -1);
     }
-    if (pointerType !== 'mouse' && suppressClick.current) {
-      window.setTimeout(() => { suppressClick.current = false; }, 0);
-    }
     drag.current = null;
     viewport.current?.classList.remove('is-dragging');
+  };
+
+  const startTouchSwipe = event => {
+    const touch = event.touches[0];
+    if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
+  };
+  const finishTouchSwipe = event => {
+    if (!touchStart.current) return;
+    const touch = event.changedTouches[0];
+    const dx = touch ? touch.clientX - touchStart.current.x : 0;
+    const dy = touch ? touch.clientY - touchStart.current.y : 0;
+    touchStart.current = null;
+    if (Math.abs(dx) < 38 || Math.abs(dx) <= Math.abs(dy)) return;
+    suppressClick.current = true;
+    pauseAutoplayBriefly();
+    step(dx < 0 ? 1 : -1);
+    window.setTimeout(() => { suppressClick.current = false; }, 350);
   };
 
   return (
@@ -155,6 +158,7 @@ function ServicesCarousel({ services, onSelect }) {
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}
         onPointerLeave={e => { hovered.current = false; stopDrag(e); }}
+        onTouchStart={startTouchSwipe} onTouchEnd={finishTouchSwipe} onTouchCancel={() => { touchStart.current = null; }}
         onWheel={e => {
           if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.deltaX === 0) return;
           e.preventDefault();
