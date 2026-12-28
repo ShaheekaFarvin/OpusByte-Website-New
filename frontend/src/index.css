@@ -3759,22 +3759,42 @@ footer[id] {
   }
 
   .services-marquee-row {
-    height: 460px;
+    height: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 18px max(8vw, calc((100% - 350px) / 2));
+    scroll-padding-inline: max(8vw, calc((100% - 350px) / 2));
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .services-marquee-row::-webkit-scrollbar { display: none; }
+
+  .services-marquee-group {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    width: max-content;
+    height: auto;
   }
 
   .service-flow-card {
+    position: relative;
+    inset: auto;
+    flex: 0 0 min(84vw, 350px);
     width: min(84vw, 350px);
     height: 420px;
-    top: 18px;
+    transform: none !important;
+    opacity: 1;
+    visibility: visible;
+    scroll-snap-align: center;
   }
+  .service-flow-card.is-hidden { visibility: visible; }
+  .service-flow-card.is-active:hover { transform: none; }
   .service-flow-card .service-photo { aspect-ratio: 1.8 / 1; }
-
-  .service-card-offset-1 { left: calc(50% + 70vw); transform: translateX(-50%) perspective(1000px) rotateY(-12deg) scale(.82); }
-  .service-card-offset--1 { left: calc(50% - 70vw); transform: translateX(-50%) perspective(1000px) rotateY(12deg) scale(.82); }
-  .service-card-offset-2 { left: calc(50% + 100vw); transform: translateX(-50%) perspective(1000px) rotateY(-18deg) scale(.7); }
-  .service-card-offset--2 { left: calc(50% - 100vw); transform: translateX(-50%) perspective(1000px) rotateY(18deg) scale(.7); }
-  .service-card-offset-0 { transform: translateX(-50%) translateZ(50px) scale(1); }
-  .service-flow-card.is-active:hover { transform: translateX(-50%) translateZ(50px) scale(1.01); }
 
   .services-controls {
     position: static;

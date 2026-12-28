@@ -55,6 +55,7 @@ function ServiceFlowCard({ item, onSelect, active, distance, offset }) {
 function ServicesCarousel({ services, onSelect }) {
   const viewport = useRef(null);
   const drag = useRef(null);
+  const suppressClick = useRef(false);
   const hovered = useRef(false);
   const wheel = useRef({ delta: 0, locked: false, timer: null });
   const scrollPaused = useRef(false);
@@ -67,7 +68,7 @@ function ServicesCarousel({ services, onSelect }) {
   }, [services.length]);
 
   useEffect(() => {
-    if (services.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (services.length < 2 || navigator.maxTouchPoints > 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => {
       if (!hovered.current && !scrollPaused.current) setActive(current => (current + 1) % services.length);
     }, 6000);
@@ -88,7 +89,17 @@ function ServicesCarousel({ services, onSelect }) {
   const step = direction => {
     if (!services.length) return;
     const next = (active + direction + services.length) % services.length;
-    setActive(next);
+    if (window.matchMedia('(max-width: 768px)').matches) scrollToService(next);
+    else setActive(next);
+  };
+  const scrollToService = index => {
+    const row = viewport.current;
+    const card = row?.querySelectorAll('.service-flow-card')[index];
+    if (!row || !card) return;
+    row.scrollTo({
+      left: card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
   };
   const relativeOffset = index => {
     const count = services.length;
@@ -97,17 +108,26 @@ function ServicesCarousel({ services, onSelect }) {
     return ((index - active + half) % count + count) % count - half;
   };
   const goTo = index => {
+    if (suppressClick.current) return;
+    if (window.matchMedia('(max-width: 768px)').matches && index !== active) {
+      scrollToService(index);
+      return;
+    }
     if (index === active) onSelect(services[index]);
     else setActive(index);
   };
 
   const startDrag = e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    drag.current = { x: e.clientX };
+    drag.current = { x: e.clientX, pointerType: e.pointerType };
   };
   const moveDrag = e => {
     if (!drag.current || (e.pointerType === 'mouse' && !(e.buttons & 1))) return;
     const dx = e.clientX - drag.current.x;
+    if (drag.current.pointerType !== 'mouse') {
+      if (Math.abs(dx) > 12) suppressClick.current = true;
+      return;
+    }
     const row = e.currentTarget;
     if (!row.hasPointerCapture(e.pointerId)) {
       if (Math.abs(dx) < 6) return;
@@ -118,12 +138,32 @@ function ServicesCarousel({ services, onSelect }) {
   };
   const stopDrag = e => {
     const dx = drag.current ? e.clientX - drag.current.x : 0;
-    if (Math.abs(dx) > 45) {
+    const pointerType = drag.current?.pointerType;
+    if (pointerType === 'mouse' && Math.abs(dx) > 45) {
       pauseAutoplayBriefly();
       step(dx < 0 ? 1 : -1);
     }
+    if (pointerType !== 'mouse' && suppressClick.current) {
+      window.setTimeout(() => { suppressClick.current = false; }, 0);
+    }
     drag.current = null;
     viewport.current?.classList.remove('is-dragging');
+  };
+
+  const syncActiveFromScroll = e => {
+    const row = e.currentTarget;
+    const center = row.getBoundingClientRect().left + row.clientWidth / 2;
+    let nearestIndex = 0;
+    let nearestDistance = Infinity;
+    row.querySelectorAll('.service-flow-card').forEach((card, index) => {
+      const bounds = card.getBoundingClientRect();
+      const distance = Math.abs(bounds.left + bounds.width / 2 - center);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = index;
+      }
+    });
+    setActive(current => current === nearestIndex ? current : nearestIndex);
   };
 
   return (
@@ -134,6 +174,7 @@ function ServicesCarousel({ services, onSelect }) {
         step(e.key === 'ArrowLeft' ? -1 : 1);
       }}>
       <div className="services-marquee-row" ref={viewport}
+        onScroll={syncActiveFromScroll}
         onPointerEnter={e => { if (e.pointerType === 'mouse') hovered.current = true; }}
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag}
         onPointerCancel={stopDrag} onLostPointerCapture={stopDrag}
