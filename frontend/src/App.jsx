@@ -95,8 +95,8 @@ export default function App() {
       {/* Main Content */}
       <main>
         <HeroBanner hero={hero} heroState={heroState} services={services} onOpenVideo={() => setVideoModalOpen(true)} onSelectDetail={setSelectedDetail} />
-        <ServicesSection services={services} serviceState={serviceState} onSelectDetail={setSelectedDetail} />
         <AboutSection />
+        <ServicesSection services={services} serviceState={serviceState} onSelectDetail={setSelectedDetail} />
         <BrandMarquee />
         <PortfolioSection projects={projects} projectState={projectState} onSelectDetail={setSelectedDetail} />
         <CtaBanner />

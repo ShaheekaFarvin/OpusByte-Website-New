@@ -15,6 +15,8 @@ const links = [
 
 const pathForSection = id => ({
   hero: '/home',
+  about: '/about',
+  services: '/services',
   portfolio: '/our-works',
   team: '/meet-the-team',
   testimonials: '/our-clients',
@@ -25,6 +27,8 @@ const sectionForPath = pathname => {
   const slug = pathname.split('/').filter(Boolean).at(-1);
   return ({
     home: 'hero',
+    about: 'about',
+    services: 'services',
     'our-works': 'portfolio',
     'meet-the-team': 'team',
     'our-clients': 'testimonials',
@@ -98,9 +102,7 @@ function useSectionNavigation(header) {
       const styles = getComputedStyle(bar);
       const offset = parseFloat(styles.getPropertyValue('--nav-compact-top'))
         + parseFloat(styles.getPropertyValue('--nav-compact-height'));
-      // Read layout coordinates so a section's entrance transform cannot shift its anchor.
-      let top = 0;
-      for (let node = section; node; node = node.offsetParent) top += node.offsetTop;
+      const top = section.getBoundingClientRect().top + window.scrollY;
       navigating = true;
       setActive(section.id);
       window.scrollTo({
