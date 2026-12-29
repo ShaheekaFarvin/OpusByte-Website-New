@@ -38,7 +38,7 @@ export default function VideoModal({ isOpen, onClose }) {
           <X size={22} />
         </button>
         <iframe
-          src="https://www.youtube-nocookie.com/embed/L2b-CpxTAZc?autoplay=1&playsinline=1&mute=1"
+          src="https://drive.google.com/file/d/1UWsvlj0whLgUpYG4064rHOrQva1ZrRp5/preview"
           title="OpusByte company video"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
