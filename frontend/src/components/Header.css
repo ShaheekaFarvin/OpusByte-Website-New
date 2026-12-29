@@ -204,6 +204,10 @@
   transition: color 200ms ease, background 200ms ease, transform 200ms ease;
 }
 
+.nav-link-icon {
+  display: none;
+}
+
 .nav-link > span {
   transition: transform 350ms ease;
 }
@@ -379,17 +383,17 @@
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
-    width: min(100%, 420px);
+    width: min(100%, 360px);
     max-height: calc(100dvh - var(--nav-top) - var(--nav-height) - 32px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 12px;
+    padding: 5px 0;
     display: grid;
-    gap: 2px;
+    gap: 0;
     background: #fff;
     border: 1px solid rgb(23 28 20 / 10%);
     box-shadow: var(--nav-shadow);
-    border-radius: 20px;
+    border-radius: 14px;
     transform: translateY(-8px);
     transition: transform 250ms ease, opacity 200ms ease, visibility 250ms;
   }
@@ -413,10 +417,32 @@
 
   .primary-nav .nav-link {
     display: flex;
-    min-height: 44px;
-    padding-inline: 18px;
-    font-size: 14px;
-    border-radius: 12px;
+    min-height: 56px;
+    padding: 0 16px;
+    gap: 13px;
+    font-size: 15px;
+    border-radius: 0;
+    border-bottom: 1px solid #edf0f2;
+  }
+
+  .primary-nav .nav-link-icon {
+    display: inline-flex;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    color: #343e4b;
+  }
+
+  .primary-nav .nav-link-icon svg :is(path, line, polyline, rect, circle, ellipse, polygon) {
+    stroke: var(--mobile-nav-icon-gradient);
+  }
+
+  .primary-nav .nav-link > span:last-child {
+    flex: 1;
+  }
+
+  .primary-nav .nav-link.nav-mobile-only {
+    display: none;
   }
 
   .menu-open .nav-link {

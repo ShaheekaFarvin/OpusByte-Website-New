@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Building2, Home, Layers, Mail, MessageSquare, Phone, Settings, Users } from 'lucide-react';
 import { contactEmail } from '../contact';
 import './Header.css';
 
@@ -12,6 +12,15 @@ const links = [
   ['testimonials', 'Our Clients'],
   ['process', 'Methodology']
 ];
+const navIcons = {
+  hero: Home,
+  about: Building2,
+  services: Layers,
+  portfolio: Briefcase,
+  team: Users,
+  testimonials: MessageSquare,
+  process: Settings
+};
 
 const pathForSection = id => ({
   hero: '/home',
@@ -235,6 +244,18 @@ export default function Header() {
               style={{ '--order': index }}
               onClick={closeMenu}
             >
+              {navIcons[id] && <span className="nav-link-icon" aria-hidden="true">
+                {React.createElement(navIcons[id], {
+                  size: 21,
+                  strokeWidth: 1.9,
+                  style: { '--mobile-nav-icon-gradient': `url(#mobile-nav-icon-${id})` }
+                }, <defs>
+                  <linearGradient id={`mobile-nav-icon-${id}`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#11130d" />
+                    <stop offset="100%" stopColor="#849445" />
+                  </linearGradient>
+                </defs>)}
+              </span>}
               <span>{label}</span>
             </a>
           ))}

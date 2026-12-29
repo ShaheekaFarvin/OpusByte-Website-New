@@ -38,10 +38,10 @@ const allTechnologies = [
 ];
 
 const domainHighlights = [
-  { label: 'Cloud Transformation', desc: 'AWS, Azure, GCP & Kubernetes', icon: AzureIcon },
-  { label: 'AI & Machine Learning', desc: 'OpenAI, PyTorch, TensorFlow & LLMs', icon: OpenAiIcon },
-  { label: 'Modern Web & Mobile', desc: 'React, Next.js, TypeScript & Flutter', icon: ReactIcon },
-  { label: 'Enterprise Systems', desc: 'PostgreSQL, Microservices & Docker', icon: KubernetesIcon }
+  { label: 'Cloud Transformation', desc: 'Secure online access and backups from anywhere', icon: AzureIcon },
+  { label: 'AI & Machine Learning', desc: 'Automated replies, reminders, and daily reports', icon: OpenAiIcon },
+  { label: 'Modern Web & Mobile', desc: 'Fast websites and apps for phones, tablets, and PCs', icon: ReactIcon },
+  { label: 'Enterprise Systems', desc: 'Reliable multi-branch systems built for heavy use', icon: KubernetesIcon }
 ];
 
 const technologyColumns = [
