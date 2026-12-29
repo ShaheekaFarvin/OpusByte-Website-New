@@ -614,8 +614,8 @@ textarea {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  gap: 12px;
-  width: min(280px, 100%);
+  gap: 8px;
+  width: min(250px, 100%);
   min-height: 60px;
   padding: 6px 10px 6px 12px;
   border: 1px solid #e1e5e9;
@@ -691,6 +691,7 @@ textarea {
   line-height: 1.15;
   font-weight: 700;
   color: #171e2a;
+  white-space: nowrap;
 }
 
 .video-arrow-circle {
@@ -3539,6 +3540,75 @@ section {
 
   .banner-content p.hero-desc {
     font-size: 14.5px;
+  }
+
+  .banner-btn-group {
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .banner-btn-group > .thm-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 10px 6px;
+    gap: 5px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .video-trigger-btn {
+    flex: 0 1 165px;
+    width: 165px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 5px 6px;
+    gap: 5px;
+  }
+
+  .play-pulse-circle {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .play-pulse-circle > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .video-btn-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: 1;
+  }
+
+  .video-btn-text .label {
+    display: block;
+    margin-bottom: 0;
+    line-height: 1;
+    font-size: 7px;
+    letter-spacing: .55px;
+  }
+
+  .video-btn-text .title {
+    display: block;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .video-arrow-circle {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .video-arrow-circle svg {
+    width: 13px;
+    height: 13px;
   }
 
   /* Strictly Contained Parallax Hero Stage on Mobile */
