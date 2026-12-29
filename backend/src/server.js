@@ -6,7 +6,11 @@ if (env.MONGODB_URI) {
   mongoose.connection.on('connected', () => { app.locals.dbReady = true; console.info('MongoDB connected'); });
   mongoose.connection.on('disconnected', () => { app.locals.dbReady = false; console.warn('MongoDB disconnected'); });
   mongoose.connection.on('error', error => console.error('MongoDB connection error:', error.message));
-  await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+  try {
+    await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
+  } catch (error) {
+    console.error('Initial MongoDB connection failed; API will keep running without a database:', error.message);
+  }
 } else {
   console.warn('MONGODB_URI is not set; API starts in unconfigured development mode.');
 }

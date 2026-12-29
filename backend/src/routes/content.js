@@ -67,8 +67,13 @@ router.post('/:type', requireAuth, async (req, res, next) => {
     if (!parsed.success) return badRequest(res, 'Please fix the highlighted content fields.', parsed.error.issues);
     const singletonKey = params.data.type === 'hero' ? 'main' : null;
     if (singletonKey && await Content.exists({ type: 'hero', singletonKey })) return res.status(409).json({ error: { code: 'HERO_EXISTS', message: 'The hero entry already exists. Update it instead.' } });
-    const item = await Content.create({ type: params.data.type, data: parsed.data, status: body.data.status, order: body.data.order, singletonKey, createdBy: req.admin.sub, updatedBy: req.admin.sub });
-    res.status(201).json({ data: item });
+    try {
+      const item = await Content.create({ type: params.data.type, data: parsed.data, status: body.data.status, order: body.data.order, singletonKey, createdBy: req.admin.sub, updatedBy: req.admin.sub });
+      res.status(201).json({ data: item });
+    } catch (createError) {
+      if (createError?.code === 11000 && singletonKey) return res.status(409).json({ error: { code: 'HERO_EXISTS', message: 'The hero entry already exists. Update it instead.' } });
+      throw createError;
+    }
   } catch (error) { next(error); }
 });
 

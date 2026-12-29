@@ -2,9 +2,10 @@ import { z } from 'zod';
 
 const text = z.string().trim().max(10000);
 const requiredText = z.string().trim().min(1).max(10000);
-const image = z.object({ url: z.string().url(), publicId: z.string().trim().min(1) }).nullable().optional();
+const httpUrl = z.string().trim().url().refine(value => /^https?:\/\//i.test(value), 'Use an http or https link.');
+const image = z.object({ url: httpUrl, publicId: z.string().trim().min(1) }).nullable().optional();
 const list = z.array(z.string().trim().min(1).max(180)).max(40).default([]);
-const url = z.string().trim().url().or(z.literal('')).optional();
+const url = httpUrl.or(z.literal('')).optional();
 
 const dataSchemas = {
   hero: z.object({
@@ -21,7 +22,7 @@ const dataSchemas = {
   }).strict(),
   team: z.object({
     name: requiredText, role: requiredText, label: text.default(''), title: text.default(''), bio: requiredText,
-    skills: list, image, socials: z.array(z.object({ label: requiredText, url: z.string().url() })).max(12).default([])
+    skills: list, image, socials: z.array(z.object({ label: requiredText, url: httpUrl })).max(12).default([])
   }).strict(),
   testimonials: z.object({
     clientName: requiredText, designation: text.default(''), company: text.default(''), review: requiredText,
@@ -34,4 +35,3 @@ export function parseContent(type, value) {
   if (!schema) return { success: false, issues: [{ path: ['type'], message: 'Unknown content section.' }] };
   return schema.safeParse(value);
 }
-

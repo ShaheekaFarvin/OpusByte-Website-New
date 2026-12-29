@@ -26,8 +26,9 @@ router.post('/cleanup', requireAuth, async (req, res, next) => {
     const savedIds = new Set(savedItems.flatMap(item => [item.data?.image?.publicId, ...(item.data?.gallery || []).map(image => image?.publicId)]).filter(Boolean));
     const removable = publicIds.filter(publicId => !savedIds.has(publicId));
     cloudinary.config({ cloud_name: env.CLOUDINARY_CLOUD_NAME, api_key: env.CLOUDINARY_API_KEY, api_secret: env.CLOUDINARY_API_SECRET });
-    const results = await Promise.all(removable.map(publicId => cloudinary.uploader.destroy(publicId, { invalidate: true, resource_type: 'image' })));
-    res.json({ data: { deleted: results.filter(result => result.result === 'ok').length, preserved: savedIds.size } });
+    const results = await Promise.allSettled(removable.map(publicId => cloudinary.uploader.destroy(publicId, { invalidate: true, resource_type: 'image' })));
+    const deleted = results.filter(result => result.status === 'fulfilled' && result.value?.result === 'ok').length;
+    res.json({ data: { deleted, preserved: publicIds.length - removable.length } });
   } catch (error) { next(error); }
 });
 
