@@ -183,22 +183,6 @@ function ServicesCarousel({ services, onSelect }) {
         <button type="button" aria-label="Previous service" onClick={() => step(-1)}><ArrowLeft size={18} /></button>
         <button type="button" aria-label="Next service" onClick={() => step(1)}><ArrowRight size={18} /></button>
       </div>
-      <input
-        className="services-progress"
-        type="range"
-        min="0"
-        max={Math.max(0, services.length - 1)}
-        step="1"
-        value={active}
-        aria-label="Scroll through services"
-        aria-valuetext={`Service ${active + 1} of ${services.length}`}
-        style={{ '--service-progress': `${services.length > 1 ? active / (services.length - 1) * 100 : 0}%` }}
-        onChange={e => {
-          const next = Number(e.target.value);
-          setActive(next);
-          pauseAutoplayBriefly();
-        }}
-      />
     </div>
   );
 }

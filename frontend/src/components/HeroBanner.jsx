@@ -66,8 +66,14 @@ export default function HeroBanner({ hero, heroState, services, onOpenVideo, onS
                   {hero.ctaLabel || 'Explore Services'} <ArrowUpRight size={16} />
                 </a>
                 <button type="button" className="video-trigger-btn" onClick={onOpenVideo}>
-                  <span className="play-pulse-circle"><Play size={16} fill="currentColor" /></span>
+                  <span className="play-pulse-circle">
+                    <span className="play-ripple ripple-one" aria-hidden="true" />
+                    <span className="play-ripple ripple-two" aria-hidden="true" />
+                    <span className="play-ripple ripple-three" aria-hidden="true" />
+                    <Play size={16} fill="currentColor" />
+                  </span>
                   <span className="video-btn-text"><span className="label">Watch Company</span><span className="title">Overview Video</span></span>
+                  <span className="video-arrow-circle" aria-hidden="true"><ArrowUpRight size={23} /></span>
                 </button>
               </div>
             </> : heroState.loading ? (

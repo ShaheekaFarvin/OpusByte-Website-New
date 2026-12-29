@@ -234,7 +234,7 @@ export default function Footer({ services = [], serviceState }) {
         <div className="footer-bottom-bar">
           <div className="footer-bottom-left">
             <p>
-              © 2027 <strong>OpusByte</strong>. Driven by innovation, guided by quality.
+              © 2027 <strong>OpusByte - </strong> Your Technology Partner
             </p>
           </div>
         </div>
