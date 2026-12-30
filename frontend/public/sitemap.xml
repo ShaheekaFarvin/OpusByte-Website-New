@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://opusbyte.lk/</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://opusbyte.lk/about</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://opusbyte.lk/services</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://opusbyte.lk/services/software-development</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://opusbyte.lk/services/mobile-app-development</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://opusbyte.lk/services/cloud-solutions</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://opusbyte.lk/services/ai-integrations</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://opusbyte.lk/services/web-design-development</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://opusbyte.lk/our-works</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://opusbyte.lk/meet-the-team</loc><lastmod>2026-12-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://opusbyte.lk/our-clients</loc><lastmod>2026-12-30</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://opusbyte.lk/methodology</loc><lastmod>2026-12-30</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://opusbyte.lk/contact</loc><lastmod>2026-12-30</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://opusbyte.lk/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/about</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/services</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/services/software-development</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/services/mobile-app-development</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/services/cloud-solutions</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/services/ai-integrations</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/services/web-design-development</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/our-works</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/meet-the-team</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/our-clients</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/methodology</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://opusbyte.lk/contact</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>
