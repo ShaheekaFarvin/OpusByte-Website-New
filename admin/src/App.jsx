@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, ArrowDownUp, Check, ChevronDown, CircleHelp, CloudUpload, FilePlus2, LayoutDashboard, LogOut, Menu, Pencil, Plus, Search, Settings, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Activity, ArrowDownUp, Check, ChevronDown, CircleHelp, CloudUpload, Download, ExternalLink, FilePlus2, LayoutDashboard, LogOut, Menu, Pencil, Plus, Search, Settings, ShieldCheck, Trash2, X } from 'lucide-react';
 import { api, emptyData, sections } from './api.js';
 
 const routeFromHash = () => window.location.hash.replace(/^#\/?/, '') || 'overview';
@@ -10,6 +10,9 @@ const freshHero = () => ({
   ctaLabel: 'Explore Services', ctaLink: '#services', image: null
 });
 
+const PUBLIC_SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://opusbyte-public.onrender.com/';
+// Cloudinary URLs get fl_attachment so the browser downloads the file instead of opening it.
+const downloadUrl = url => (url && url.includes('/upload/') ? url.replace('/upload/', '/upload/fl_attachment/') : url);
 const cmsLabel = { checking: 'Checking CMS…', connected: 'CMS is connected', disconnected: 'Database disconnected', unreachable: 'API unreachable' };
 
 function App() {
@@ -78,7 +81,10 @@ function App() {
       <header className="topbar">
         <button className="mobile-menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation"><Menu size={20} /></button>
         <div><span className="crumb">Workspace</span><span className="crumb-sep">/</span><strong>{pageTitle}</strong></div>
-        <div className="account-chip"><div className="avatar-mini">{admin.email.slice(0, 1).toUpperCase()}</div><span>{admin.email}</span><button title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div>
+        <div className="topbar-actions">
+          <a className="topbar-site-link" href={PUBLIC_SITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Open OpusByte website in a new tab"><ExternalLink size={15} /><span className="topbar-link-text">View website</span></a>
+          <div className="account-chip"><div className="avatar-mini">{admin.email.slice(0, 1).toUpperCase()}</div><span>{admin.email}</span><button title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div>
+        </div>
       </header>
       <div className="page-content">
         {currentSection ? <ContentPage type={currentSection} notify={setToast} /> : route === 'settings' ? <SettingsPage admin={admin} notify={setToast} /> : <OverviewPage admin={admin} cmsStatus={cmsStatus} />}
@@ -173,7 +179,6 @@ function OverviewPage({ admin, cmsStatus }) {
         <p>Here’s what’s happening across your OpusByte website.</p>
       </div>
       <div className="overview-actions">
-        <span className={`live-pill ${cmsStatus === 'connected' ? '' : 'live-pill-off'}`}><span /> {cmsStatus === 'connected' ? 'Live workspace' : statusLabel}</span>
         <a className="button button-primary" href="#/services"><Plus size={17} /> Create content</a>
       </div>
     </div>
@@ -336,7 +341,8 @@ function ImageField({ type, label, value, onChange, onUploaded, onUploadStart, o
       onChange({ url: result.secure_url, publicId: result.public_id });
     } catch (reason) { setError(reason.message); } finally { setUploading(false); onUploadEnd(); }
   };
-  return <div className="image-field"><span className="field-label">{label}</span><div className="image-upload-box">{value?.url ? <><img src={value.url} alt="Selected upload preview" /><button type="button" className="image-remove" onClick={() => onChange(null)} aria-label="Remove image"><X size={14} /></button></> : <span className="upload-placeholder"><CloudUpload size={20} />Select an image</span>}<label className={`upload-button ${uploading ? 'disabled' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading} onChange={event => upload(event.target.files?.[0])} />{uploading ? 'Uploading…' : value?.url ? 'Replace image' : 'Choose image'}</label></div><small>JPEG, PNG, WebP or AVIF · up to 8 MB</small>{error && <small className="inline-error">{error}</small>}</div>;
+  return <div className="image-field"><span className="field-label">{label}</span><div className="image-upload-box">{value?.url ? <><img src={value.url} alt="Selected upload preview" /><button type="button" className="image-remove" onClick={() => onChange(null)} aria-label="Remove image"><X size={14} /></button></> : <span className="upload-placeholder"><CloudUpload size={20} />Select an image</span>}<label className={`upload-button ${uploading ? 'disabled' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading} onChange={event => upload(event.target.files?.[0])} />{uploading ? 'Uploading…' : value?.url ? 'Replace image' : 'Choose image'}</label></div>{value?.url && <a className="image-download" href={downloadUrl(value.url)} download><Download size={14} /> Download image</a>}
+<small>JPEG, PNG, WebP or AVIF · up to 8 MB</small>{error && <small className="inline-error">{error}</small>}</div>;
 }
 
 function SocialsField({ value, onChange }) {

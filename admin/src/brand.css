@@ -182,3 +182,17 @@ input, textarea, select, button { font-family: inherit; }
   .bars { min-height: 140px; }
   .overview-actions { flex-wrap: wrap; }
 }
+
+/* ===== Topbar: link to the public website ===== */
+.topbar-actions { display: flex; align-items: center; gap: 18px; margin-left: auto; }
+.topbar-site-link { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: #202331; font-size: 13px; font-weight: 600; text-decoration: none; transition: border-color .15s, background .15s; }
+.topbar-site-link:hover { border-color: #c5e52b; background: #f8fbe6; }
+.topbar-site-link svg { color: #6f8f12; }
+@media (max-width: 760px) {
+  .topbar-link-text { display: none; }
+  .topbar-site-link { padding: 0 10px; }
+}
+
+/* = Image download link in the editor = */
+.image-download { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 600; color: #4f5f0a; text-decoration: none; }
+.image-download:hover { color: #6f8f12; text-decoration: underline; }
