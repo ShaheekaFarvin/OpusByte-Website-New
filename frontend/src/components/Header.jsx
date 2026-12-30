@@ -216,7 +216,7 @@ export default function Header() {
       <div className="nav-bar">
         <a className="nav-brand" href={pathForSection('hero')} onClick={closeMenu} aria-label="OpusByte home">
           <span className="nav-mark">
-            <img src={`${import.meta.env.BASE_URL}Logo.svg`} alt="" width="32" height="32" />
+            <img src={`${import.meta.env.BASE_URL}Logo.svg`} alt="OpusByte Logo" width="32" height="32" />
           </span>
           <span>
             OpusByte

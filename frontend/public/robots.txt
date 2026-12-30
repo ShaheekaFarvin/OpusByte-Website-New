@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://opusbyte.lk/sitemap.xml

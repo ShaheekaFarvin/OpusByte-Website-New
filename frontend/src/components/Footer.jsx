@@ -177,7 +177,7 @@ export default function Footer({ services = [], serviceState }) {
         <div className="footer-main-grid">
           {/* Col 1: Brand & Mission */}
           <div className="footer-widget footer-brand-col">
-            <a href="#" className="header-logo footer-logo">
+            <a href="/" className="header-logo footer-logo">
               <img src={`${import.meta.env.BASE_URL}Logo.svg`} alt="OpusByte Logo" className="header-logo-img" />
               <span>OpusByte</span>
             </a>
@@ -234,7 +234,7 @@ export default function Footer({ services = [], serviceState }) {
         <div className="footer-bottom-bar">
           <div className="footer-bottom-left">
             <p>
-              © 2027 <strong>OpusByte - </strong> Your Technology Partner
+              © 2026 <strong>OpusByte.</strong> All rights reserved.
             </p>
           </div>
         </div>

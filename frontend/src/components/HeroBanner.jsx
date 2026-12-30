@@ -38,6 +38,10 @@ function HeroTagline({ children }) {
 }
 
 export default function HeroBanner({ hero, heroState, services, onOpenVideo, onSelectDetail }) {
+  const heroHeading = hero
+    ? [hero.heading, hero.highlightedHeading, hero.trailingHeading].filter(Boolean).join(' ')
+    : '';
+  const addBrandToHeading = heroHeading && !/opusbyte/i.test(heroHeading);
   return (
     <section className="banner-three" id="hero">
       <svg className="hero-frames" aria-hidden="true">
@@ -78,9 +82,13 @@ export default function HeroBanner({ hero, heroState, services, onOpenVideo, onS
               </div>
             </> : heroState.loading ? (
               <div className="hero-loading" role="status" aria-label="Loading hero content">
+                <h3>Software, Mobile, Cloud, AI &amp; Web Development in Sri Lanka</h3>
                 <span className="hero-loading-spinner" aria-hidden="true" />
               </div>
-            ) : <ContentMessage loading={false} error={heroState.error} label="hero content" />}
+            ) : <>
+              <h3>OpusByte Software, Mobile, Cloud, AI &amp; Web Development in Sri Lanka</h3>
+              <ContentMessage loading={false} error={heroState.error} label="hero content" />
+            </>}
           </div>
 
           <HeroIllustration services={services} heroImage={hero?.image?.url} onSelectDetail={onSelectDetail} />

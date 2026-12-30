@@ -55,6 +55,43 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', 'light');
   }, []);
 
+  // The public site uses section routes on a single page. Keep the document URL
+  // signals aligned with the clean route selected by the visitor.
+  useEffect(() => {
+    const routeTitles = {
+      '/': 'OpusByte | Software, Mobile, Cloud, AI & Web Development',
+      '/home': 'OpusByte | Software, Mobile, Cloud, AI & Web Development',
+      '/about': 'About OpusByte | Sri Lankan IT Company',
+      '/services': 'IT Services in Sri Lanka | OpusByte',
+      '/our-works': 'Our Work | OpusByte',
+      '/meet-the-team': 'Meet the OpusByte Team',
+      '/our-clients': 'OpusByte Client Reviews',
+      '/methodology': 'Our Delivery Methodology | OpusByte',
+      '/contact': 'Contact OpusByte | Sri Lanka'
+    };
+    const syncRouteMetadata = () => {
+      const path = window.location.pathname.replace(/\/+$/, '') || '/';
+      const canonical = `https://opusbyte.lk${path === '/home' ? '/' : path}`;
+      const title = routeTitles[path] || routeTitles['/'];
+      document.title = title;
+      let link = document.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'canonical';
+        document.head.appendChild(link);
+      }
+      link.href = canonical;
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical);
+    };
+    syncRouteMetadata();
+    window.addEventListener('popstate', syncRouteMetadata);
+    document.addEventListener('click', syncRouteMetadata);
+    return () => {
+      window.removeEventListener('popstate', syncRouteMetadata);
+      document.removeEventListener('click', syncRouteMetadata);
+    };
+  }, []);
+
   // Scroll-reveal section & card entrance animations
   useEffect(() => {
     const targets = document.querySelectorAll(
