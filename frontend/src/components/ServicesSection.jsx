@@ -3,14 +3,6 @@ import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { serviceDetail } from '../services';
 import { ContentMessage } from '../useCmsContent';
 
-const servicePageLinks = [
-  ['/services/software-development', 'Custom Software Development'],
-  ['/services/mobile-app-development', 'Mobile App Development'],
-  ['/services/cloud-solutions', 'Cloud-Based Solutions'],
-  ['/services/ai-integrations', 'AI Integration Services'],
-  ['/services/web-design-development', 'Web Design & Website Development']
-];
-
 function ServiceHeading({ item, mobile = false }) {
   const Title = mobile ? 'span' : 'h3';
   return (
@@ -277,10 +269,6 @@ export default function ServicesSection({ services = [], serviceState, onSelectD
           );
         })}
       </div>}
-      <nav className="container services-page-links" aria-label="Explore individual services">
-        <h3>Explore our services</h3>
-        <ul>{servicePageLinks.map(([href, label]) => <li key={href}><a href={href}>{label}<ArrowRight size={16} aria-hidden="true" /></a></li>)}</ul>
-      </nav>
     </section>
   );
 }
