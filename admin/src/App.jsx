@@ -106,6 +106,47 @@ function LoginPage({ onLogin, error }) {
   </main>;
 }
 
+const DAY_MS = 86400000;
+const startOfDay = value => { const date = new Date(value); date.setHours(0, 0, 0, 0); return date.getTime(); };
+const timeAgo = value => {
+  if (!value) return '';
+  const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  return days < 30 ? `${days}d ago` : new Date(value).toLocaleDateString();
+};
+const sectionPalette = ['#191b0d', '#4d5a14', '#7d9a12', '#a9c634', '#c5e52b'];
+
+function DonutChart({ segments, total, centerLabel }) {
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  return <svg viewBox="0 0 140 140" className="donut" role="img" aria-label={`${centerLabel}: ${total}`}>
+    <circle cx="70" cy="70" r={radius} className="donut-track" />
+    {total > 0 && segments.filter(segment => segment.value > 0).map(segment => {
+      const length = (segment.value / total) * circumference;
+      const element = <circle key={segment.label} cx="70" cy="70" r={radius} className="donut-segment" stroke={segment.color}
+        strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-offset} transform="rotate(-90 70 70)" />;
+      offset += length;
+      return element;
+    })}
+    <text x="70" y="68" textAnchor="middle" className="donut-value">{total}</text>
+    <text x="70" y="88" textAnchor="middle" className="donut-label">{centerLabel}</text>
+  </svg>;
+}
+
+function ActivityBars({ days }) {
+  const max = Math.max(1, ...days.map(day => day.count));
+  return <div className="bars">{days.map(day => <div className="bar-col" key={day.key}>
+    <span className="bar-value">{day.count}</span>
+    <div className="bar-track"><div className="bar-fill" style={{ height: `${Math.max((day.count / max) * 100, day.count ? 6 : 0)}%` }} /></div>
+    <span className="bar-label">{day.label}</span>
+  </div>)}</div>;
+}
+
 function OverviewPage({ admin, cmsStatus }) {
   const [items, setItems] = useState({}); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   useEffect(() => { let active = true; Promise.all(Object.keys(sections).map(async type => [type, (await api(`/admin/content/${type}`)).data])).then(entries => { if (active) setItems(Object.fromEntries(entries)); }).catch(reason => { if (active) setError(reason.message); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, []);
@@ -113,12 +154,75 @@ function OverviewPage({ admin, cmsStatus }) {
   const total = allItems.length;
   const published = allItems.filter(item => item.status === 'published').length;
   const drafts = total - published;
-  return <><div className="page-heading"><div><p className="eyebrow">YOUR CONTENT AT A GLANCE</p><h1>Good to see you.</h1><p>Here’s what’s happening across your OpusByte website.</p></div><a className="button button-primary" href="#/services"><Plus size={17} /> Create content</a></div>
+  const today = startOfDay(Date.now());
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const start = today - (6 - index) * DAY_MS;
+    return { key: start, label: new Date(start).toLocaleDateString(undefined, { weekday: 'short' }), count: allItems.filter(item => item.createdAt && startOfDay(item.createdAt) === start).length };
+  });
+  const createdThisWeek = days.reduce((sum, day) => sum + day.count, 0);
+  const sectionRows = Object.entries(sections).map(([type, section]) => ({ type, label: section.label, count: items[type]?.length || 0 }));
+  const maxSection = Math.max(1, ...sectionRows.map(row => row.count));
+  const recent = allItems.filter(item => item.updatedAt).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 5);
+  const statusLabel = cmsLabel[cmsStatus];
+
+  return <>
+    <div className="page-heading overview-heading">
+      <div>
+        <p className="eyebrow">YOUR CONTENT AT A GLANCE</p>
+        <h1>Good to see <span className="accent-word">you.</span></h1>
+        <p>Here’s what’s happening across your OpusByte website.</p>
+      </div>
+      <div className="overview-actions">
+        <span className={`live-pill ${cmsStatus === 'connected' ? '' : 'live-pill-off'}`}><span /> {cmsStatus === 'connected' ? 'Live workspace' : statusLabel}</span>
+        <a className="button button-primary" href="#/services"><Plus size={17} /> Create content</a>
+      </div>
+    </div>
     {error && <div className="banner-error">{error}</div>}
-    <div className="stats-grid"><article className="stat-card"><span className="stat-icon violet"><LayoutDashboard size={18} /></span><p>Content entries</p><strong>{loading ? '—' : total}</strong><small>Across all managed sections</small></article><article className="stat-card"><span className="stat-icon green"><Check size={18} /></span><p>Published</p><strong>{loading ? '—' : published}</strong><small>Visible on the public site</small></article><article className="stat-card"><span className="stat-icon amber"><Pencil size={18} /></span><p>Drafts</p><strong>{loading ? '—' : drafts}</strong><small>Saved for later</small></article></div>
-    <section className="panel overview-panel"><div className="panel-heading"><div><h2>Content sections</h2><p>Manage the parts of your site visitors see.</p></div><span className={`live-pill ${cmsStatus === 'connected' ? '' : 'live-pill-off'}`}><span /> {cmsStatus === 'connected' ? 'Live workspace' : cmsLabel[cmsStatus]}</span></div>
-      <div className="section-grid">{Object.entries(sections).map(([type, section]) => <a className="section-card" href={`#/${type}`} key={type}><span className="section-symbol">{section.icon}</span><div><strong>{section.label}</strong><small>{loading ? 'Loading…' : `${items[type]?.length || 0} ${(items[type]?.length || 0) === 1 ? 'entry' : 'entries'}`}</small></div><span className="section-arrow">↗</span></a>)}</div>
-    </section>
+    <div className="overview-grid">
+      <section className="panel dash-card dash-activity">
+        <div className="dash-card-head"><div><h3>Entries created</h3><p>Last 7 days</p></div><span className="dash-chip">{loading ? '—' : `${createdThisWeek} this week`}</span></div>
+        {loading ? <div className="table-state">Loading…</div> : <ActivityBars days={days} />}
+      </section>
+      <section className="panel dash-card">
+        <div className="dash-card-head"><div><h3>Content status</h3><p>Published vs drafts</p></div></div>
+        <div className="donut-row">
+          <DonutChart total={loading ? 0 : total} centerLabel="entries" segments={[
+            { label: 'Published', value: published, color: '#6f8f12' },
+            { label: 'Drafts', value: drafts, color: '#c5e52b' }
+          ]} />
+          <ul className="legend">
+            <li><span className="swatch" style={{ background: '#6f8f12' }} />Published<strong>{loading ? '—' : published}</strong></li>
+            <li><span className="swatch" style={{ background: '#c5e52b' }} />Drafts<strong>{loading ? '—' : drafts}</strong></li>
+          </ul>
+        </div>
+      </section>
+      <section className="panel dash-card">
+        <div className="dash-card-head"><div><h3>Quick stats</h3><p>Across all sections</p></div></div>
+        <div className="quick-grid">
+          <div className="quick-tile"><span className="quick-icon"><LayoutDashboard size={16} /></span><strong>{loading ? '—' : total}</strong><span>Content entries</span></div>
+          <div className="quick-tile"><span className="quick-icon"><Check size={16} /></span><strong>{loading ? '—' : published}</strong><span>Published</span></div>
+          <div className="quick-tile"><span className="quick-icon"><Pencil size={16} /></span><strong>{loading ? '—' : drafts}</strong><span>Drafts</span></div>
+          <div className="quick-tile"><span className="quick-icon"><Plus size={16} /></span><strong>{loading ? '—' : createdThisWeek}</strong><span>Added this week</span></div>
+        </div>
+      </section>
+      <section className="panel dash-card">
+        <div className="dash-card-head"><div><h3>Sections</h3><p>Entries per section</p></div></div>
+        <div className="breakdown">{sectionRows.map((row, index) => <a href={`#/${row.type}`} key={row.type} className="breakdown-row">
+          <div className="breakdown-top"><span>{row.label}</span><strong>{loading ? '—' : row.count}</strong></div>
+          <div className="breakdown-track"><div className="breakdown-fill" style={{ width: `${(row.count / maxSection) * 100}%`, background: sectionPalette[index] }} /></div>
+        </a>)}</div>
+      </section>
+      <section className="panel dash-card">
+        <div className="dash-card-head"><div><h3>Recent activity</h3><p>Latest edits</p></div></div>
+        {loading ? <div className="table-state">Loading…</div> : recent.length === 0 ? <p className="welcome-note">No content yet.</p> : <ul className="activity-list">
+          {recent.map(item => <li key={item._id}>
+            <span className="activity-dot" />
+            <div style={{ minWidth: 0 }}><div className="activity-title">{displayName(item)}</div><div className="activity-meta">{sections[item.type]?.label} · {item.status === 'published' ? 'Published' : 'Draft'}</div></div>
+            <span className="activity-time">{timeAgo(item.updatedAt)}</span>
+          </li>)}
+        </ul>}
+      </section>
+    </div>
     <p className="welcome-note">Signed in as <strong>{admin.email}</strong>. Changes are saved directly to the CMS database.</p>
   </>;
 }
