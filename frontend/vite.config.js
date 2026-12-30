@@ -9,6 +9,13 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
+        about: resolve(import.meta.dirname, 'about/index.html'),
+        services: resolve(import.meta.dirname, 'services/index.html'),
+        projects: resolve(import.meta.dirname, 'projects/index.html'),
+        contact: resolve(import.meta.dirname, 'contact/index.html'),
+        team: resolve(import.meta.dirname, 'meet-the-team/index.html'),
+        clients: resolve(import.meta.dirname, 'our-clients/index.html'),
+        methodology: resolve(import.meta.dirname, 'methodology/index.html'),
         softwareDevelopment: resolve(import.meta.dirname, 'services/software-development/index.html'),
         mobileAppDevelopment: resolve(import.meta.dirname, 'services/mobile-app-development/index.html'),
         cloudSolutions: resolve(import.meta.dirname, 'services/cloud-solutions/index.html'),

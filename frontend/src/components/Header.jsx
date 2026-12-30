@@ -234,7 +234,7 @@ export default function Header() {
         >
           <span /><span />
         </button>
-        <nav className="primary-nav" id="primary-nav" aria-label="Main">
+        <nav className="primary-nav" id="primary-nav" aria-label="Main navigation">
           {links.map(([id, label], index) => (
             <a
               key={id}
