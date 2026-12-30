@@ -63,8 +63,8 @@ export default function App() {
   // signals aligned with the clean route selected by the visitor.
   useEffect(() => {
     const routeTitles = {
-      '/': 'OpusByte | Software, Mobile, Cloud, AI & Web Development',
-      '/home': 'OpusByte | Software, Mobile, Cloud, AI & Web Development',
+      '/': 'OpusByte - Your Technology Partner',
+      '/home': 'OpusByte - Your Technology Partner',
       '/about': 'About OpusByte | Sri Lankan IT Company',
       '/services': 'IT Services in Sri Lanka | OpusByte',
       '/our-works': 'Our Work | OpusByte',
