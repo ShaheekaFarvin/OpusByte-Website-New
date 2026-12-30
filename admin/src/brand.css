@@ -40,3 +40,89 @@ body { background: #f7f8f2; }
 .gallery-add:hover { color: #687517 !important; border-color: #c3d13f; }
 .status-toggle { border: 0; font: inherit; cursor: pointer; }
 .status-toggle:disabled { cursor: wait; opacity: .65; }
+
+
+/* ===== Dashboard refresh: Inter typography, palette, card styling ===== */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --font-heading: 'Inter', system-ui, sans-serif;
+  --accent: #c5e52b;
+  --accent-hover: #b4d21f;
+  --accent-ink: #191b0d;
+  --nav: #191b0d;
+  --line: #eaece5;
+  --ink: #202331;
+  --muted: #858a85;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #202331;
+  background: #f7f8f3;
+}
+body { background: #f7f8f3; }
+
+/* Palette */
+.button-primary { color: #191b0d; background: var(--accent); box-shadow: 0 4px 12px rgba(197, 229, 43, .28); }
+.button-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 16px rgba(197, 229, 43, .36); }
+.nav-link.active { background: linear-gradient(90deg, rgba(197, 229, 43, .16), rgba(197, 229, 43, .04)); }
+.nav-link.active:before, .nav-active-dot { background: var(--accent); }
+.nav-link.active svg, .nav-glyph { color: var(--accent); }
+
+/* Connection status */
+.online-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(197, 229, 43, .18); }
+.cms-checking .online-dot { background: #d9b84a; box-shadow: 0 0 0 3px rgba(217, 184, 74, .2); }
+.cms-disconnected .online-dot, .cms-unreachable .online-dot { background: #e5484d; box-shadow: 0 0 0 3px rgba(229, 72, 77, .2); }
+.live-pill { border-color: #e4edb0; background: #f8fbe6; color: #4f5f0a; }
+.live-pill span { background: var(--accent); }
+.live-pill-off { border-color: #f1d3d5; background: #fdf3f3; color: #b4343a; }
+.live-pill-off span { background: #e5484d; }
+
+/* Typography */
+.page-heading h1 { font-size: 28px; font-weight: 700; letter-spacing: -.5px; color: #202331; }
+.page-heading p:not(.eyebrow) { font-size: 14px; color: var(--muted); }
+.eyebrow { color: var(--muted); }
+.panel-heading h2 { font-size: 18px; font-weight: 600; color: #202331; }
+.panel-heading p { font-size: 13px; color: var(--muted); }
+.stat-card p { font-size: 14px; font-weight: 500; color: #202331; }
+.stat-card strong { font-size: 30px; font-weight: 700; color: #202331; }
+.stat-card small, .section-card small { font-size: 12px; color: var(--muted); }
+.section-card strong { font-size: 14px; font-weight: 500; color: #202331; }
+.nav-link { font-size: 14px; font-weight: 500; }
+.nav-caption { font-size: 11px; }
+.topbar > div:first-of-type, .crumb, .topbar strong { font-size: 13px; }
+.button { font-size: 14px; font-weight: 600; }
+.sidebar-bottom { font-size: 12px; }
+.welcome-note { font-size: 13px; }
+
+/* Cards: 12px radius, subtle border and shadow, consistent spacing */
+.stat-card, .panel, .section-card { border-radius: 12px; border-color: var(--line); }
+.stat-card, .panel { box-shadow: 0 1px 2px rgba(25, 27, 13, .04), 0 6px 18px rgba(25, 27, 13, .04); }
+.stat-card { min-height: 150px; }
+.stats-grid { gap: 18px; margin-bottom: 24px; }
+
+@media (max-width: 760px) {
+  .page-heading h1 { font-size: 24px; }
+  .stat-card strong { font-size: 26px; }
+  .stat-card p, .section-card strong { font-size: 13px; }
+  .button { font-size: 13px; }
+}
+
+
+/* ===== Editor modal refinements (typography and field sizing only) ===== */
+input, textarea, select, button { font-family: inherit; }
+.modal-header h2 { font-size: 20px; font-weight: 600; color: #202331; }
+.editor-modal { border-radius: 12px; }
+.form-grid label, .settings-form label, .login-form label { font-size: 13px; font-weight: 500; color: #202331; gap: 8px; }
+.form-grid label input, .form-grid label textarea, .form-grid label select,
+.settings-form input, .login-form input {
+  font-size: 14px; color: #202331; border-color: var(--line); border-radius: 8px; padding: 11px 13px;
+}
+.form-grid label input::placeholder, .form-grid label textarea::placeholder { color: #a6aaa4; }
+.form-grid label textarea { line-height: 1.6; }
+.form-grid label small, .settings-form label small, .image-field > small { font-size: 12px; color: var(--muted); }
+.field-label { font-size: 13px; font-weight: 500; color: #202331; }
+.image-upload-box { border-radius: 10px; }
+.upload-placeholder { font-size: 13px; color: var(--muted); }
+.upload-button { font-size: 13px; padding: 8px 14px; border-radius: 8px; }

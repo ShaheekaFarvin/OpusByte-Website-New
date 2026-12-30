@@ -10,6 +10,8 @@ const freshHero = () => ({
   ctaLabel: 'Explore Services', ctaLink: '#services', image: null
 });
 
+const cmsLabel = { checking: 'Checking CMS…', connected: 'CMS is connected', disconnected: 'Database disconnected', unreachable: 'API unreachable' };
+
 function App() {
   const [route, setRoute] = useState(routeFromHash);
   const [admin, setAdmin] = useState(null);
@@ -30,6 +32,17 @@ function App() {
     const timer = setTimeout(() => setToast(''), 3200);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  const [cmsStatus, setCmsStatus] = useState('checking');
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.VITE_API_URL || ''}/api/health`, { credentials: 'include' })
+      .then(response => response.json().catch(() => ({})).then(payload => {
+        if (active) setCmsStatus(response.ok && payload?.data?.database === 'connected' ? 'connected' : 'disconnected');
+      }))
+      .catch(() => { if (active) setCmsStatus('unreachable'); });
+    return () => { active = false; };
+  }, []);
 
   const login = async (email, password) => {
     try {
@@ -59,7 +72,7 @@ function App() {
         <p className="nav-caption nav-spaced">ACCOUNT</p>
         <NavLink href="settings" active={route === 'settings'} icon={<Settings size={18} />}>Profile & settings</NavLink>
       </nav>
-      <div className="sidebar-bottom"><span className="online-dot" /> CMS is connected <small>OpusByte workspace</small></div>
+      <div className={`sidebar-bottom cms-${cmsStatus}`}><span className="online-dot" /> {cmsLabel[cmsStatus]} <small>OpusByte workspace</small></div>
     </aside>
     <main className="main-area">
       <header className="topbar">
@@ -68,7 +81,7 @@ function App() {
         <div className="account-chip"><div className="avatar-mini">{admin.email.slice(0, 1).toUpperCase()}</div><span>{admin.email}</span><button title="Sign out" aria-label="Sign out" onClick={logout}><LogOut size={17} /></button></div>
       </header>
       <div className="page-content">
-        {currentSection ? <ContentPage type={currentSection} notify={setToast} /> : route === 'settings' ? <SettingsPage admin={admin} notify={setToast} /> : <OverviewPage admin={admin} />}
+        {currentSection ? <ContentPage type={currentSection} notify={setToast} /> : route === 'settings' ? <SettingsPage admin={admin} notify={setToast} /> : <OverviewPage admin={admin} cmsStatus={cmsStatus} />}
       </div>
     </main>
     {toast && <div className="toast"><Check size={17} />{toast}</div>}
@@ -93,7 +106,7 @@ function LoginPage({ onLogin, error }) {
   </main>;
 }
 
-function OverviewPage({ admin }) {
+function OverviewPage({ admin, cmsStatus }) {
   const [items, setItems] = useState({}); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   useEffect(() => { let active = true; Promise.all(Object.keys(sections).map(async type => [type, (await api(`/admin/content/${type}`)).data])).then(entries => { if (active) setItems(Object.fromEntries(entries)); }).catch(reason => { if (active) setError(reason.message); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, []);
   const allItems = Object.values(items).flat();
@@ -103,7 +116,7 @@ function OverviewPage({ admin }) {
   return <><div className="page-heading"><div><p className="eyebrow">YOUR CONTENT AT A GLANCE</p><h1>Good to see you.</h1><p>Here’s what’s happening across your OpusByte website.</p></div><a className="button button-primary" href="#/services"><Plus size={17} /> Create content</a></div>
     {error && <div className="banner-error">{error}</div>}
     <div className="stats-grid"><article className="stat-card"><span className="stat-icon violet"><LayoutDashboard size={18} /></span><p>Content entries</p><strong>{loading ? '—' : total}</strong><small>Across all managed sections</small></article><article className="stat-card"><span className="stat-icon green"><Check size={18} /></span><p>Published</p><strong>{loading ? '—' : published}</strong><small>Visible on the public site</small></article><article className="stat-card"><span className="stat-icon amber"><Pencil size={18} /></span><p>Drafts</p><strong>{loading ? '—' : drafts}</strong><small>Saved for later</small></article></div>
-    <section className="panel overview-panel"><div className="panel-heading"><div><h2>Content sections</h2><p>Manage the parts of your site visitors see.</p></div><span className="live-pill"><span /> Live workspace</span></div>
+    <section className="panel overview-panel"><div className="panel-heading"><div><h2>Content sections</h2><p>Manage the parts of your site visitors see.</p></div><span className={`live-pill ${cmsStatus === 'connected' ? '' : 'live-pill-off'}`}><span /> {cmsStatus === 'connected' ? 'Live workspace' : cmsLabel[cmsStatus]}</span></div>
       <div className="section-grid">{Object.entries(sections).map(([type, section]) => <a className="section-card" href={`#/${type}`} key={type}><span className="section-symbol">{section.icon}</span><div><strong>{section.label}</strong><small>{loading ? 'Loading…' : `${items[type]?.length || 0} ${(items[type]?.length || 0) === 1 ? 'entry' : 'entries'}`}</small></div><span className="section-arrow">↗</span></a>)}</div>
     </section>
     <p className="welcome-note">Signed in as <strong>{admin.email}</strong>. Changes are saved directly to the CMS database.</p>
