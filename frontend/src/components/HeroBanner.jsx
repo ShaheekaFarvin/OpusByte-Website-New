@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import HeroIllustration from './HeroIllustration';
-import { ContentMessage, safeCmsLink } from '../useCmsContent';
+import { ContentMessage } from '../useCmsContent';
 
 function HeroTagline({ children }) {
   return (
@@ -66,7 +66,7 @@ export default function HeroBanner({ hero, heroState, services, onOpenVideo, onS
               </h1>
               <p className="hero-desc">{hero.description}</p>
               <div className="banner-btn-group">
-                <a href={safeCmsLink(hero.ctaLink, '#services')} className="thm-btn">
+                <a href="/services" className="thm-btn">
                   {hero.ctaLabel || 'Explore Services'} <ArrowUpRight size={16} />
                 </a>
                 <button type="button" className="video-trigger-btn" onClick={onOpenVideo}>

@@ -152,7 +152,7 @@ function useSectionNavigation(header) {
     observe();
     onScroll();
     const frame = requestAnimationFrame(followPath);
-    bar.addEventListener('click', navigate);
+    document.addEventListener('click', navigate);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', observe);
     window.addEventListener('popstate', followPath);
@@ -160,7 +160,7 @@ function useSectionNavigation(header) {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       observer.disconnect();
-      bar.removeEventListener('click', navigate);
+      document.removeEventListener('click', navigate);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', observe);
       window.removeEventListener('popstate', followPath);
