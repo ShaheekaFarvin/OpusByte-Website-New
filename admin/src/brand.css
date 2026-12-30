@@ -193,6 +193,70 @@ input, textarea, select, button { font-family: inherit; }
   .topbar-site-link { padding: 0 10px; }
 }
 
-/* = Image download link in the editor = */
+/* ===== Image download link in the editor ===== */
 .image-download { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 600; color: #4f5f0a; text-decoration: none; }
 .image-download:hover { color: #6f8f12; text-decoration: underline; }
+
+/* ===== Readability pass: larger type across all pages ===== */
+body { font-size: 15px; }
+.nav-caption { font-size: 13px; }
+.nav-link { font-size: 15px; }
+.sidebar-bottom { font-size: 13px; }
+.sidebar-bottom small { font-size: 12px; }
+.topbar > div:first-of-type, .crumb, .topbar strong { font-size: 15px; }
+.account-chip { font-size: 13px; }
+.eyebrow { font-size: 12px; }
+.page-heading h1 { font-size: 30px; }
+.page-heading p:not(.eyebrow) { font-size: 15px; }
+.button { font-size: 14px; }
+.stat-card p { font-size: 15px; }
+.stat-card small, .section-card small { font-size: 13px; }
+.panel-heading h2 { font-size: 19px; }
+.panel-heading p, .dash-card-head p { font-size: 14px; }
+.section-card strong { font-size: 15px; }
+.live-pill { font-size: 12px; }
+.welcome-note { font-size: 14px; }
+.banner-error { font-size: 14px; }
+.banner-error button { font-size: 13px; }
+.search-box { height: 42px; }
+.search-box input { font-size: 15px; }
+.select-wrap select { font-size: 15px; height: 42px; }
+.result-count { font-size: 14px; }
+th { font-size: 12px; letter-spacing: .6px; padding: 14px 18px; }
+td { font-size: 15px; padding: 15px 18px; }
+.content-identity strong { font-size: 15px; }
+.content-identity small { font-size: 13px; }
+.status-pill { font-size: 13px; padding: 5px 12px; font-weight: 600; }
+.order-value { font-size: 14px; }
+.date-cell { font-size: 14px; }
+.table-state { font-size: 15px; }
+.table-state strong { font-size: 16px; }
+.table-toolbar { height: auto; padding: 16px 20px; }
+.row-actions button, .icon-button { width: 36px; height: 36px; }
+.form-grid label, .settings-form label, .login-form label { font-size: 14px; }
+.form-grid label input, .form-grid label textarea, .form-grid label select,
+.settings-form input, .login-form input { font-size: 15px; }
+.form-grid label small, .settings-form label small, .image-field > small { font-size: 13px; }
+.field-label { font-size: 14px; }
+.upload-placeholder { font-size: 14px; }
+.upload-button { font-size: 14px; }
+.form-error { font-size: 14px; }
+.gallery-add { font-size: 12px !important; }
+.settings-account strong { font-size: 16px; }
+.settings-account div:nth-child(2) span { font-size: 13px; }
+.toast { font-size: 14px; }
+.login-subtitle { font-size: 15px; }
+.login-foot, .login-footer { font-size: 13px; }
+.socials-title .button { font-size: 13px; }
+.social-row input { font-size: 15px; }
+.socials-empty { font-size: 13px; }
+.bar-value, .bar-label, .donut-label, .dash-chip { font-size: 13px; }
+.activity-title { font-size: 15px; }
+.activity-meta, .activity-time { font-size: 13px; }
+.legend li, .breakdown-top { font-size: 15px; }
+.quick-tile > span:last-child { font-size: 13px; }
+.nav-link:hover { color: #fff; }
+.table-scroll { border-radius: 0 0 12px 12px; }
+tbody tr:hover td { background: #fafbf6; }
+.stat-card, .panel { border-color: #eaece5; }
+.button-primary:active { transform: translateY(0); }

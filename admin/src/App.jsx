@@ -318,10 +318,28 @@ function EditorField({ type, fieldKey, label, kind, required, value, onChange, o
   if (kind === 'gallery') return <GalleryField value={value || []} onChange={onChange} onUploaded={onUploaded} onUploadStart={onUploadStart} onUploadEnd={onUploadEnd} />;
   if (kind === 'socials') return <SocialsField value={value || []} onChange={onChange} />;
   if (kind === 'textarea') return <label className="field-wide">{label}<textarea rows="4" value={value || ''} required={required} onChange={event => onChange(event.target.value)} /></label>;
-  if (kind === 'list') return <label>{label}<input value={Array.isArray(value) ? value.join(', ') : value || ''} onChange={event => onChange(event.target.value.split(',').map(part => part.trim()).filter(Boolean))} placeholder="Separate items with commas" /><small>Enter each item separated by a comma.</small></label>;
+  if (kind === 'list') return <ListInput label={label} value={value} onChange={onChange} />;
   if (kind === 'json') return <label className="field-wide">{label}<textarea rows="4" value={JSON.stringify(value || [], null, 2)} onChange={event => { try { onChange(JSON.parse(event.target.value)); setLocalError(''); } catch { setLocalError('Enter valid JSON.'); } }} /><small>Example: <code>[{`{"label":"LinkedIn","url":"https://linkedin.com/in/name"}`}]</code></small>{localError && <small className="inline-error">{localError}</small>}</label>;
   if (kind === 'number') return <label>{label}<input type="number" min="1" max="5" value={value ?? 5} required={required} onChange={event => onChange(Number(event.target.value))} /></label>;
   return <label>{label}<input type="text" value={value || ''} required={required} onChange={event => onChange(event.target.value)} /></label>;
+}
+
+// Keeps the raw typed text so commas and spaces are not removed while typing.
+// The parsed array is only sent upward.
+function ListInput({ label, value, onChange }) {
+  const toText = next => (Array.isArray(next) ? next.join(', ') : next || '');
+  const [text, setText] = useState(() => toText(value));
+  const lastValue = useRef(value);
+  useEffect(() => {
+    if (value !== lastValue.current) { lastValue.current = value; setText(toText(value)); }
+  }, [value]);
+  return <label>{label}<input value={text} placeholder="Separate items with commas" onChange={event => {
+    const raw = event.target.value;
+    const parsed = raw.split(',').map(part => part.trim()).filter(Boolean);
+    setText(raw);
+    lastValue.current = parsed;
+    onChange(parsed);
+  }} /><small>Enter each item separated by a comma.</small></label>;
 }
 
 function ImageField({ type, label, value, onChange, onUploaded, onUploadStart, onUploadEnd }) {
