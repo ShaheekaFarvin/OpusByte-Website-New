@@ -15,8 +15,12 @@ import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import usePageMotion from './usePageMotion';
 import { useCmsContent } from './useCmsContent';
+import ServiceLandingPage, { servicePages } from './components/ServiceLandingPage';
 
 export default function App() {
+  const servicePage = servicePages[window.location.pathname.replace(/\/+$/, '')];
+  if (servicePage) return <ServiceLandingPage service={servicePage} />;
+
   usePageMotion();
   const heroState = useCmsContent('hero');
   const serviceState = useCmsContent('services');
