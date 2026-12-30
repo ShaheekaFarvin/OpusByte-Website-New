@@ -260,3 +260,20 @@ td { font-size: 15px; padding: 15px 18px; }
 tbody tr:hover td { background: #fafbf6; }
 .stat-card, .panel { border-color: #eaece5; }
 .button-primary:active { transform: translateY(0); }
+
+/* ===== Image viewer ===== */
+.viewable-image { cursor: zoom-in; }
+.viewable-image:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.image-viewer { position: fixed; inset: 0; z-index: 100; background: rgba(12, 14, 7, .9); display: flex; align-items: center; justify-content: center; padding: 84px 24px 24px; box-sizing: border-box; animation: appear .16s ease-out; }
+.image-viewer img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 10px; background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); cursor: default; }
+.image-viewer-bar { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: rgba(12, 14, 7, .55); }
+.image-viewer-title { color: #fff; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.image-viewer-actions { display: flex; gap: 8px; flex: none; }
+.image-viewer-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background .15s; }
+.image-viewer-btn:hover { background: rgba(255, 255, 255, .18); }
+.image-viewer-close { width: 38px; padding: 0; }
+@media (max-width: 760px) {
+  .image-viewer { padding: 110px 12px 12px; }
+  .image-viewer-title { display: none; }
+  .image-viewer-bar { justify-content: flex-end; }
+}

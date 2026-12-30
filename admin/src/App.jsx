@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Activity, ArrowDownUp, Check, ChevronDown, CircleHelp, CloudUpload, Download, ExternalLink, FilePlus2, LayoutDashboard, LogOut, Menu, Pencil, Plus, Search, Settings, ShieldCheck, Trash2, X } from 'lucide-react';
 import { api, emptyData, sections } from './api.js';
 
@@ -269,7 +270,7 @@ function ContentPage({ type, notify }) {
     {error && <div className="banner-error">{error}<button onClick={load}>Retry</button></div>}
     <section className="panel content-panel"><div className="table-toolbar"><label className="search-box"><Search size={17} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={`Search ${section.label.toLowerCase()}…`} /></label><label className="select-wrap"><select value={status} onChange={event => setStatus(event.target.value)}><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select><ChevronDown size={15} /></label><span className="result-count">{shown.length} {shown.length === 1 ? 'entry' : 'entries'}</span></div>
       <div className="table-scroll"><table><thead><tr><th>CONTENT</th><th>STATUS</th><th>ORDER</th><th>UPDATED</th><th className="actions-head">ACTIONS</th></tr></thead><tbody>
-        {loading ? <tr><td colSpan="5"><div className="table-state"><span className="loader-line" />Loading {section.label.toLowerCase()}…</div></td></tr> : !shown.length ? <tr><td colSpan="5"><div className="table-state"><span className="empty-icon">{section.icon}</span><strong>{search ? 'No matching content' : `No ${section.label.toLowerCase()} yet`}</strong><span>{search ? 'Try a different search.' : 'Add the first entry to get started.'}</span>{!search && type !== 'hero' && <button className="button button-soft" onClick={create}><Plus size={15} /> Add {section.singular}</button>}</div></td></tr> : shown.map(item => <tr key={item._id}><td><div className="content-identity">{item.data?.image?.url ? <img src={item.data.image.url} alt="" /> : <span className="content-placeholder">{section.icon}</span>}<div><strong>{displayName(item)}</strong><small>{item.data?.category || item.data?.role || item.data?.designation || item.data?.description || 'Content entry'}</small></div></div></td><td><button type="button" className={`status-pill status-toggle ${item.status}`} disabled={updatingStatus === item._id} title={item.status === 'published' ? 'Click to move to drafts' : 'Click to publish'} onClick={() => toggleStatus(item)}>{updatingStatus === item._id ? 'Saving…' : item.status === 'published' ? 'Published' : 'Draft'}</button></td><td><span className="order-value"><ArrowDownUp size={13} />{item.order}</span></td><td><span className="date-cell">{new Date(item.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span></td><td><div className="row-actions"><button aria-label={`Edit ${displayName(item)}`} title="Edit" onClick={() => setEditing(item)}><Pencil size={16} /></button><button aria-label={`Delete ${displayName(item)}`} title="Delete" className="danger-action" onClick={() => remove(item)}><Trash2 size={16} /></button></div></td></tr>)}</tbody></table></div>
+        {loading ? <tr><td colSpan="5"><div className="table-state"><span className="loader-line" />Loading {section.label.toLowerCase()}…</div></td></tr> : !shown.length ? <tr><td colSpan="5"><div className="table-state"><span className="empty-icon">{section.icon}</span><strong>{search ? 'No matching content' : `No ${section.label.toLowerCase()} yet`}</strong><span>{search ? 'Try a different search.' : 'Add the first entry to get started.'}</span>{!search && type !== 'hero' && <button className="button button-soft" onClick={create}><Plus size={15} /> Add {section.singular}</button>}</div></td></tr> : shown.map(item => <tr key={item._id}><td><div className="content-identity">{item.data?.image?.url ? <ViewableImage url={item.data.image.url} alt={displayName(item)} /> : <span className="content-placeholder">{section.icon}</span>}<div><strong>{displayName(item)}</strong><small>{item.data?.category || item.data?.role || item.data?.designation || item.data?.description || 'Content entry'}</small></div></div></td><td><button type="button" className={`status-pill status-toggle ${item.status}`} disabled={updatingStatus === item._id} title={item.status === 'published' ? 'Click to move to drafts' : 'Click to publish'} onClick={() => toggleStatus(item)}>{updatingStatus === item._id ? 'Saving…' : item.status === 'published' ? 'Published' : 'Draft'}</button></td><td><span className="order-value"><ArrowDownUp size={13} />{item.order}</span></td><td><span className="date-cell">{new Date(item.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span></td><td><div className="row-actions"><button aria-label={`Edit ${displayName(item)}`} title="Edit" onClick={() => setEditing(item)}><Pencil size={16} /></button><button aria-label={`Delete ${displayName(item)}`} title="Delete" className="danger-action" onClick={() => remove(item)}><Trash2 size={16} /></button></div></td></tr>)}</tbody></table></div>
     </section>{editing && <EditorModal type={type} initial={editing} saving={saving} notify={notify} onClose={() => setEditing(undefined)} onSave={save} />}
   </>;
 }
@@ -324,6 +325,39 @@ function EditorField({ type, fieldKey, label, kind, required, value, onChange, o
   return <label>{label}<input type="text" value={value || ''} required={required} onChange={event => onChange(event.target.value)} /></label>;
 }
 
+// Full-size view with download. Rendered in a portal so overflow/transform on parents cannot clip it.
+function ImageViewer({ url, title, onClose }) {
+  useEffect(() => {
+    const onKey = event => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const stop = event => event.stopPropagation();
+  return createPortal(<div className="image-viewer" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div className="image-viewer-bar" onClick={stop}>
+      <span className="image-viewer-title">{title}</span>
+      <div className="image-viewer-actions">
+        <a className="image-viewer-btn" href={downloadUrl(url)} download onClick={stop}><Download size={16} /> Download</a>
+        <a className="image-viewer-btn" href={url} target="_blank" rel="noopener noreferrer" onClick={stop}><ExternalLink size={16} /> Open</a>
+        <button type="button" className="image-viewer-btn image-viewer-close" onClick={onClose} aria-label="Close preview"><X size={16} /></button>
+      </div>
+    </div>
+    <img src={url} alt={title} onClick={stop} />
+  </div>, document.body);
+}
+
+// Click any image to view it full size; the viewer offers download.
+function ViewableImage({ url, alt, className }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  return <>
+    <img src={url} alt={alt} className={`viewable-image ${className || ''}`} title="Click to view" role="button" tabIndex={0}
+      onClick={event => { event.stopPropagation(); setOpen(true); }}
+      onKeyDown={event => { if (event.key === 'Enter') setOpen(true); }} />
+    {open && <ImageViewer url={url} title={alt} onClose={close} />}
+  </>;
+}
+
 // Keeps the raw typed text so commas and spaces are not removed while typing.
 // The parsed array is only sent upward.
 function ListInput({ label, value, onChange }) {
@@ -359,7 +393,7 @@ function ImageField({ type, label, value, onChange, onUploaded, onUploadStart, o
       onChange({ url: result.secure_url, publicId: result.public_id });
     } catch (reason) { setError(reason.message); } finally { setUploading(false); onUploadEnd(); }
   };
-  return <div className="image-field"><span className="field-label">{label}</span><div className="image-upload-box">{value?.url ? <><img src={value.url} alt="Selected upload preview" /><button type="button" className="image-remove" onClick={() => onChange(null)} aria-label="Remove image"><X size={14} /></button></> : <span className="upload-placeholder"><CloudUpload size={20} />Select an image</span>}<label className={`upload-button ${uploading ? 'disabled' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading} onChange={event => upload(event.target.files?.[0])} />{uploading ? 'Uploading…' : value?.url ? 'Replace image' : 'Choose image'}</label></div>{value?.url && <a className="image-download" href={downloadUrl(value.url)} download><Download size={14} /> Download image</a>}
+  return <div className="image-field"><span className="field-label">{label}</span><div className="image-upload-box">{value?.url ? <><ViewableImage url={value.url} alt="Selected image" /><button type="button" className="image-remove" onClick={() => onChange(null)} aria-label="Remove image"><X size={14} /></button></> : <span className="upload-placeholder"><CloudUpload size={20} />Select an image</span>}<label className={`upload-button ${uploading ? 'disabled' : ''}`}><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading} onChange={event => upload(event.target.files?.[0])} />{uploading ? 'Uploading…' : value?.url ? 'Replace image' : 'Choose image'}</label></div>{value?.url && <a className="image-download" href={downloadUrl(value.url)} download><Download size={14} /> Download image</a>}
 <small>JPEG, PNG, WebP or AVIF · up to 8 MB</small>{error && <small className="inline-error">{error}</small>}</div>;
 }
 
@@ -378,7 +412,7 @@ function GalleryField({ value, onChange, onUploaded, onUploadStart, onUploadEnd 
       const response = await fetch(`https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`, { method: 'POST', body }); const result = await response.json(); if (!response.ok) throw new Error(result.error?.message || 'Upload failed.'); onUploaded(result.public_id); onChange([...(value || []), { url: result.secure_url, publicId: result.public_id }]);
     } catch (reason) { setError(reason.message); } finally { setBusy(false); onUploadEnd(); }
   };
-  return <div className="image-field field-wide"><span className="field-label">Gallery images</span><div className="gallery-previews">{(value || []).map((image, index) => <div key={image.publicId || index}><img src={image.url} alt={`Gallery ${index + 1}`} /><button type="button" onClick={() => onChange(value.filter((_, position) => position !== index))} aria-label={`Remove gallery image ${index + 1}`}><X size={13} /></button></div>)}<label className="gallery-add"><input type="file" accept="image/*" disabled={busy} onChange={event => upload(event.target.files?.[0])} /><Plus size={18} />{busy ? 'Uploading' : 'Add image'}</label></div>{error && <small className="inline-error">{error}</small>}</div>;
+  return <div className="image-field field-wide"><span className="field-label">Gallery images</span><div className="gallery-previews">{(value || []).map((image, index) => <div key={image.publicId || index}><ViewableImage url={image.url} alt={`Gallery image ${index + 1}`} /><button type="button" onClick={() => onChange(value.filter((_, position) => position !== index))} aria-label={`Remove gallery image ${index + 1}`}><X size={13} /></button></div>)}<label className="gallery-add"><input type="file" accept="image/*" disabled={busy} onChange={event => upload(event.target.files?.[0])} /><Plus size={18} />{busy ? 'Uploading' : 'Add image'}</label></div>{error && <small className="inline-error">{error}</small>}</div>;
 }
 
 function SettingsPage({ admin, notify }) {
