@@ -82,11 +82,11 @@ export default function HeroBanner({ hero, heroState, services, onOpenVideo, onS
               </div>
             </> : heroState.loading ? (
               <div className="hero-loading" role="status" aria-label="Loading hero content">
-                <h3>Software, Mobile, Cloud, AI &amp; Web Development in Sri Lanka</h3>
+                <h1>OpusByte</h1>
                 <span className="hero-loading-spinner" aria-hidden="true" />
               </div>
             ) : <>
-              <h3>OpusByte Software, Mobile, Cloud, AI &amp; Web Development in Sri Lanka</h3>
+              <h1>OpusByte</h1>
               <ContentMessage loading={false} error={heroState.error} label="hero content" />
             </>}
           </div>
