@@ -11,7 +11,7 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         about: resolve(import.meta.dirname, 'about/index.html'),
         services: resolve(import.meta.dirname, 'services/index.html'),
-        projects: resolve(import.meta.dirname, 'projects/index.html'),
+        ourWorks: resolve(import.meta.dirname, 'our-works/index.html'),
         contact: resolve(import.meta.dirname, 'contact/index.html'),
         team: resolve(import.meta.dirname, 'meet-the-team/index.html'),
         clients: resolve(import.meta.dirname, 'our-clients/index.html'),
